@@ -224,40 +224,51 @@
         </div>
     </header>
 
-    <!-- ==================== 2. ESPACE DE TRAVAIL PRINCIPAL ADAPTATIF ==================== -->
-    <main class="flex-1 min-h-0 p-2.5 sm:p-4 lg:p-5 flex flex-col lg:flex-row gap-4 lg:gap-5 overflow-hidden relative">
-        
-        <!-- ========== PANNEAU GAUCHE (CATALOGUE PRODUITS - PLEINE LARGEUR < 1024px, ~64% >= 1024px) ========== -->
-        <section class="w-full lg:flex-1 h-full bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] rounded-2xl p-3.5 sm:p-5 flex flex-col overflow-hidden">
-            
-            <!-- En-tête Catégories + Flèches de navigation -->
-            <div class="flex items-center justify-between mb-2.5 sm:mb-3.5 shrink-0">
-                <h2 class="text-sm sm:text-base font-bold tracking-tight text-[#1B211C] dark:text-[#E5E7E5]">Rayons &amp; Catégories</h2>
+    <!-- ==================== 2. CONTENU PRINCIPAL SPLIT-SCREEN ==================== -->
+    <main class="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5 p-3 sm:p-4 lg:p-5 overflow-hidden">
+
+        <!-- ========== PANNEAU GAUCHE : RAYONS & CATALOGUE ========== -->
+        <section class="flex-1 min-w-0 min-h-0 bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] rounded-2xl p-3.5 sm:p-5 flex flex-col overflow-hidden">
+
+            <!-- En-tête Rayons + Flèches Précédent / Suivant -->
+            <div class="flex items-center justify-between gap-2 mb-2.5 sm:mb-3 shrink-0">
+                <h2 class="text-sm sm:text-base font-bold tracking-tight text-[#1B211C] dark:text-[#E5E7E5]">Rayons</h2>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="cycleCategory(-1)" title="Catégorie précédente" class="touch-btn w-11 h-11 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B]">
+                    <button onclick="cycleCategory(-1)" title="Rayon précédent" class="touch-btn w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5]">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="cycleCategory(1)" title="Catégorie suivante" class="touch-btn w-11 h-11 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B]">
+                    <button onclick="cycleCategory(1)" title="Rayon suivant" class="touch-btn w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5]">
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Rangée des 5 Catégories (Défilable horizontalement au doigt sur mobile/tablette, grille sur xl) -->
-            <div id="categories-row" class="flex xl:grid xl:grid-cols-5 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory shrink-0 pb-1">
-                <!-- Généré dynamiquement par JS -->
+            <!-- Rangée des Catégories -->
+            <div id="categories-row" class="flex xl:grid xl:grid-cols-5 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x shrink-0 pb-0.5">
+                <!-- Catégories générées dynamiquement -->
             </div>
 
-            <!-- Sous-en-tête : Compteur de résultats à droite -->
-            <div class="flex items-center justify-between mt-3 sm:mt-4 mb-2.5 sm:mb-3 shrink-0">
-                <span class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">Sélection fraîche du jour</span>
+            <!-- Sous-en-tête : Compteur de résultats à droite + Taille de page -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 sm:mt-4 mb-2.5 sm:mb-3 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">Sélection fraîche du jour</span>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#646E66] dark:text-[#98A09B]">
+                        <span class="hidden sm:inline">• Afficher :</span>
+                        <select id="page-size-select" onchange="setPageSize(this.value)" title="Nombre de produits par page" class="h-7 px-2 rounded-lg bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-[11px] font-bold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                            <option value="12">12</option>
+                            <option value="24">24</option>
+                            <option value="48">48</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">
-                    Affichage de <span id="results-count" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">12</span> produits
+                    Affichage de <span id="results-range" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">1–12</span> sur <span id="results-count" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">12</span> produits
                 </div>
             </div>
 
             <!-- Grille de Produits (2 cols Smartphone, 3 cols iPad Portrait, 2 cols iPad Paysage lg, 3 cols Desktop xl) -->
-            <div class="flex-1 min-h-0 overflow-y-auto pos-scroll pr-0.5 pb-20 lg:pb-2">
+            <div class="flex-1 min-h-0 overflow-y-auto pos-scroll pr-0.5 pb-4">
                 <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
                     <!-- Cartes produits générées dynamiquement -->
                 </div>
@@ -270,6 +281,23 @@
                     <p class="font-bold text-sm">Aucun produit trouvé</p>
                     <p class="text-xs text-[#646E66] dark:text-[#98A09B] mt-1">Essayez un autre mot-clé ou créez un nouvel article.</p>
                 </div>
+            </div>
+
+            <!-- Barre de Pagination Tactile -->
+            <div id="pagination-bar" class="hidden shrink-0 pt-2.5 mt-1 border-t border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between gap-2 pb-16 lg:pb-0">
+                <button id="btn-prev-page" onclick="changePage(-1)" class="touch-btn h-10 px-3 sm:px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Précédent</span>
+                </button>
+
+                <div id="pagination-pages" class="flex items-center gap-1 overflow-x-auto no-scrollbar px-1">
+                    <!-- Numéros de pages générés dynamiquement -->
+                </div>
+
+                <button id="btn-next-page" onclick="changePage(1)" class="touch-btn h-10 px-3 sm:px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">
+                    <span class="hidden sm:inline">Suivant</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
             </div>
         </section>
 
@@ -1051,6 +1079,34 @@
             }
         ];
 
+        // Génération d'un catalogue réaliste de 108 produits pour tester la pagination à grande échelle
+        const EXTRA_TEMPLATES = [
+            { base: 'Tomates Cœur de Bœuf', cat: 'Primeur', desc: 'Lot fraîcheur récolté ce matin', price: 6500, stock: 28, img: 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Carottes Sable Bio 1kg', cat: 'Primeur', desc: 'Douces et croquantes, zéro traitement', price: 4800, stock: 5, img: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Mangues Kent Parfumées', cat: 'Primeur', desc: 'Chair fondante et sucrée de saison', price: 8200, stock: 19, img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Lentilles Vertes Vrac 1kg', cat: 'Épicerie', desc: 'Conditionnement vrac écologique', price: 9400, stock: 36, img: 'https://images.unsplash.com/photo-1515543904379-3d7578aa8745?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Huile d’Olive Vierge 75cl', cat: 'Épicerie', desc: 'Première pression à froid en bouteille', price: 29500, stock: 9, img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Café Arabica Moulu 250g', cat: 'Épicerie', desc: 'Torréfaction artisanale douce et fruitée', price: 14500, stock: 16, img: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Yaourt Nature Fermier x4', cat: 'Crèmerie', desc: 'Onctueux au lait entier local', price: 7200, stock: 2, img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Beurre Doux de Baratte', cat: 'Crèmerie', desc: 'Plaquettes 250g au goût de noisette', price: 12500, stock: 15, img: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Baguette Tradition Graines', cat: 'Boulangerie', desc: 'Croûte dorée, sésame et pavot', price: 2500, stock: 30, img: 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80' },
+            { base: 'Confiture Fraise Maison', cat: 'Boulangerie', desc: '65% de fruits cueillis à maturité', price: 9800, stock: 0, img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        for (let i = 13; i <= 108; i++) {
+            const tpl = EXTRA_TEMPLATES[(i - 13) % EXTRA_TEMPLATES.length];
+            const lotNum = Math.floor((i - 13) / EXTRA_TEMPLATES.length) + 1;
+            INITIAL_PRODUCTS.push({
+                id: i,
+                name: `${tpl.base} #${lotNum}`,
+                category: tpl.cat,
+                desc: tpl.desc,
+                price: tpl.price + ((i % 4) * 500),
+                stock: i % 17 === 0 ? 0 : (i % 7 === 0 ? 4 : tpl.stock),
+                image: tpl.img
+            });
+        }
+
         function getFrenchDate(offsetDays = 0) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
@@ -1070,6 +1126,8 @@
             selectedCategory: 'all',
             selectedProductId: 2,
             searchQuery: '',
+            currentPage: 1,
+            pageSize: 12,
             currency: 'MGA',
             orderNumber: 1042,
             fulfillmentMode: 'pickup',
@@ -1257,6 +1315,7 @@
         // --- RENDU CATÉGORIES & PRODUITS ---
         function renderCategories() {
             const row = document.getElementById('categories-row');
+            if (!row) return;
             row.innerHTML = CATEGORIES.map(cat => {
                 const count = cat.id === 'all'
                     ? state.products.length
@@ -1282,6 +1341,7 @@
 
         function selectCategory(categoryId) {
             state.selectedCategory = categoryId;
+            state.currentPage = 1;
             renderCategories();
             renderProducts();
         }
@@ -1294,22 +1354,22 @@
 
         function handleSearch(query) {
             state.searchQuery = query.trim().toLowerCase();
+            state.currentPage = 1;
             const hasQuery = state.searchQuery.length > 0;
-
-            const dInp = document.getElementById('search-input-desktop');
-            const mInp = document.getElementById('search-input-mobile');
-            if (dInp && dInp.value !== query) dInp.value = query;
-            if (mInp && mInp.value !== query) mInp.value = query;
-
-            const dClr = document.getElementById('clear-search-btn-desktop');
-            const mClr = document.getElementById('clear-search-btn-mobile');
-            if (dClr) dClr.classList.toggle('hidden', !hasQuery);
-            if (mClr) mClr.classList.toggle('hidden', !hasQuery);
-
+            ['desktop', 'mobile'].forEach(scope => {
+                const input = document.getElementById(`search-input-${scope}`);
+                const clearBtn = document.getElementById(`clear-search-btn-${scope}`);
+                if (input && input.value !== query) input.value = query;
+                if (clearBtn) clearBtn.classList.toggle('hidden', !hasQuery);
+            });
             renderProducts();
         }
 
         function clearSearch() {
+            ['desktop', 'mobile'].forEach(scope => {
+                const input = document.getElementById(`search-input-${scope}`);
+                if (input) input.value = '';
+            });
             handleSearch('');
         }
 
@@ -1318,35 +1378,87 @@
             return item ? item.qty : 0;
         }
 
-        function getStockBadgeHTML(stockQty) {
-            if (stockQty <= 0) {
-                return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#D4382C]/15 dark:bg-[#D4382C]/25 border border-[#D4382C]/35 text-[11px] font-mono font-extrabold text-[#D4382C] shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#D4382C]"></span>Rupture (0)
-                </span>`;
-            }
-            if (stockQty <= 6) {
-                return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#E59E1B]/18 dark:bg-[#DF9A26]/20 border border-[#E59E1B]/45 dark:border-[#DF9A26]/40 text-[11px] font-mono font-extrabold text-[#8A5A06] dark:text-[#F2BE54] shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#E59E1B] dark:bg-[#DF9A26]"></span>Stock : ${stockQty}
-                </span>`;
-            }
-            return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#559938]/12 dark:bg-[#5B9A40]/20 border border-[#559938]/25 dark:border-[#5B9A40]/35 text-[11px] font-mono font-bold text-[#3D7426] dark:text-[#96D17B] shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#559938] dark:bg-[#5B9A40]"></span>Stock : ${stockQty}
-            </span>`;
-        }
-
-        function renderCartQuantityBadge(cartQty) {
-            if (cartQty <= 0) return '';
+        function renderCartQuantityBadge(qty) {
+            if (!qty || qty <= 0) return '';
             return `
-                <span class="absolute top-2 right-2 z-10 px-2.5 py-1 rounded-full bg-[#559938] dark:bg-[#5B9A40] text-white font-mono text-[11px] font-extrabold shadow-md ring-2 ring-white/90 dark:ring-[#1C1E21]/90 flex items-center gap-1">
-                    <span>&times;${cartQty}</span>
-                    <span class="hidden sm:inline font-sans font-semibold text-[10px] opacity-95">dans le panier</span>
+                <span class="absolute top-2 right-2 z-10 h-6 min-w-[24px] px-2 rounded-full bg-[#559938] dark:bg-[#5B9A40] text-white font-mono text-[11px] font-bold flex items-center justify-center shadow-sm">
+                    &times;${qty}
                 </span>
             `;
+        }
+
+        function getStockBadgeHTML(stock) {
+            const qty = typeof stock === 'number' ? stock : 0;
+            if (qty <= 0) {
+                return `<span class="px-2 py-0.5 rounded-md bg-[#D4382C]/15 text-[#D4382C] font-mono text-[11px] font-bold shrink-0">Rupture (0)</span>`;
+            }
+            if (qty <= 6) {
+                return `<span class="px-2 py-0.5 rounded-md bg-[#E59E1B]/20 text-[#9E6A0C] dark:text-[#DF9A26] font-mono text-[11px] font-bold shrink-0">Stock : ${qty}</span>`;
+            }
+            return `<span class="px-2 py-0.5 rounded-md bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] font-mono text-[11px] font-bold shrink-0">Stock : ${qty}</span>`;
+        }
+
+        function setPageSize(sizeVal) {
+            const parsed = parseInt(sizeVal, 10);
+            if (!isNaN(parsed) && parsed > 0) {
+                state.pageSize = parsed;
+                state.currentPage = 1;
+                renderProducts();
+            }
+        }
+
+        function changePage(delta) {
+            state.currentPage += delta;
+            renderProducts();
+            const scrollContainer = document.getElementById('products-grid')?.parentElement;
+            if (scrollContainer) scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToPage(pageNum) {
+            state.currentPage = pageNum;
+            renderProducts();
+            const scrollContainer = document.getElementById('products-grid')?.parentElement;
+            if (scrollContainer) scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function buildPaginationButtons(currentPage, totalPages) {
+            if (totalPages <= 1) return '';
+            const items = [];
+            const delta = window.innerWidth < 640 ? 0 : 1;
+
+            for (let p = 1; p <= totalPages; p++) {
+                const isEdge = p === 1 || p === totalPages;
+                const isNear = Math.abs(p - currentPage) <= delta;
+                if (isEdge || isNear) {
+                    items.push(p);
+                } else if (items[items.length - 1] !== '...') {
+                    items.push('...');
+                }
+            }
+
+            return items.map(item => {
+                if (item === '...') {
+                    return `<span class="px-1.5 text-xs font-mono text-[#646E66] dark:text-[#98A09B]">…</span>`;
+                }
+                const active = item === currentPage;
+                return `
+                    <button onclick="goToPage(${item})" class="touch-btn min-w-[38px] h-10 px-2.5 rounded-xl font-mono text-xs font-bold shrink-0 transition-colors ${active
+                        ? 'bg-[#559938] dark:bg-[#5B9A40] text-white'
+                        : 'bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-[#1B211C] dark:text-[#E5E7E5] hover:border-[#559938]'
+                    }">${item}</button>
+                `;
+            }).join('');
         }
 
         function renderProducts() {
             const grid = document.getElementById('products-grid');
             const emptyState = document.getElementById('empty-products-state');
+            const paginationBar = document.getElementById('pagination-bar');
+            const pagesContainer = document.getElementById('pagination-pages');
+            const btnPrev = document.getElementById('btn-prev-page');
+            const btnNext = document.getElementById('btn-next-page');
+            const rangeEl = document.getElementById('results-range');
+            const countEl = document.getElementById('results-count');
 
             const filtered = state.products.filter(p => {
                 const matchCat = state.selectedCategory === 'all' || p.category === state.selectedCategory;
@@ -1356,17 +1468,36 @@
                 return matchCat && matchSearch;
             });
 
-            document.getElementById('results-count').textContent = filtered.length;
+            const totalItems = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+            if (state.currentPage > totalPages) state.currentPage = totalPages;
 
-            if (filtered.length === 0) {
+            const startIdx = (state.currentPage - 1) * state.pageSize;
+            const endIdx = Math.min(startIdx + state.pageSize, totalItems);
+            const paginated = filtered.slice(startIdx, endIdx);
+
+            countEl.textContent = totalItems;
+            rangeEl.textContent = totalItems === 0 ? '0' : `${startIdx + 1}–${endIdx}`;
+
+            if (totalItems === 0) {
                 grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
+                paginationBar.classList.add('hidden');
                 return;
             }
 
             emptyState.classList.add('hidden');
 
-            grid.innerHTML = filtered.map(p => {
+            if (totalPages > 1) {
+                paginationBar.classList.remove('hidden');
+                btnPrev.disabled = state.currentPage <= 1;
+                btnNext.disabled = state.currentPage >= totalPages;
+                pagesContainer.innerHTML = buildPaginationButtons(state.currentPage, totalPages);
+            } else {
+                paginationBar.classList.add('hidden');
+            }
+
+            grid.innerHTML = paginated.map(p => {
                 const isSelected = p.id === state.selectedProductId;
                 const cartQty = getCartQtyForProduct(p.id);
                 const stockBadge = getStockBadgeHTML(p.stock);
@@ -2142,6 +2273,7 @@
             state.products.unshift(newProd);
             state.selectedProductId = newProd.id;
             state.selectedCategory = 'all';
+            state.currentPage = 1;
 
             document.getElementById('new-prod-name').value = '';
             document.getElementById('new-prod-price').value = '';
@@ -2194,6 +2326,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('order-date-input').value = state.scheduledDate;
+            document.getElementById('page-size-select').value = String(state.pageSize);
             renderCategories();
             renderProducts();
             renderCart();
