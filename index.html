@@ -372,13 +372,17 @@
                                 <span>Mettre en attente</span>
                             </button>
                             <button onclick="openModal('modal-held')" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center justify-between text-left">
-                                <span class="flex items-center gap-2.5">
-                                    <i data-lucide="clock" class="w-4 h-4 text-[#559938] dark:text-[#5B9A40]"></i>
-                                    <span>Reprendre un ticket</span>
-                                </span>
-                                <span id="menu-held-badge" class="px-1.5 py-0.5 rounded bg-[#F7F8F5] dark:bg-[#1C1E21] font-mono text-[10px] font-bold">0</span>
-                            </button>
-                            <div class="my-1 border-t border-[#E5E7E1] dark:border-[#2D3137]"></div>
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="clock" class="w-4 h-4 text-[#559938] dark:text-[#5B9A40]"></i>
+                            <span>Reprendre un ticket</span>
+                        </span>
+                        <span id="menu-held-badge" class="px-1.5 py-0.5 rounded bg-[#F7F8F5] dark:bg-[#1C1E21] font-mono text-[10px] font-bold">0</span>
+                    </button>
+                    <button onclick="resetDemoData()" class="w-full h-11 px-3 rounded-lg hover:bg-[#E59E1B]/12 flex items-center gap-2.5 text-left text-[#9E6A0C] dark:text-[#DF9A26]">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>Réinitialiser la démo</span>
+                    </button>
+                    <div class="my-1 border-t border-[#E5E7E1] dark:border-[#2D3137]"></div>
                             <button onclick="clearCart()" class="w-full h-11 px-3 rounded-lg hover:bg-[#D4382C]/10 flex items-center gap-2.5 text-left text-[#D4382C]">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 <span>Vider le panier</span>
@@ -436,46 +440,50 @@
                     </select>
                 </div>
 
-                <!-- Détails Livraison (déployés quand "À livrer" est sélectionné) -->
-                <div id="delivery-details-box" class="hidden space-y-2 pt-2 border-t border-[#E5E7E1] dark:border-[#2D3137]">
+                <!-- Informations Client (toujours visibles : retrait & livraison) -->
+                <div class="pt-2 border-t border-[#E5E7E1] dark:border-[#2D3137] space-y-2">
                     <div class="grid grid-cols-2 gap-1.5">
                         <input 
                             type="text" 
                             id="deliv-client-input"
-                            oninput="state.customerName = this.value"
+                            oninput="state.customerName = this.value; persistState();"
                             placeholder="Nom du client" 
                             class="h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
                         >
                         <input 
                             type="tel" 
                             id="deliv-phone-input"
-                            oninput="state.customerPhone = this.value"
+                            oninput="state.customerPhone = this.value; persistState();"
                             placeholder="Téléphone" 
                             class="h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-mono placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
                         >
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <input 
-                            type="text" 
-                            id="deliv-address-input"
-                            oninput="state.deliveryAddress = this.value"
-                            placeholder="Adresse / Quartier..." 
-                            class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
-                        >
-                        <select id="deliv-fee-select" onchange="setDeliveryFee(parseFloat(this.value))" title="Frais de livraison" class="h-9 px-2 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
-                            <option value="0">0 Ar</option>
-                            <option value="3000" selected>3 000 Ar</option>
-                            <option value="5000">5 000 Ar</option>
-                            <option value="8000">8 000 Ar</option>
-                        </select>
-                    </div>
-                    <!-- Puces rapides Quartiers -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        <button onclick="setQuickQuartier('Analakely')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Analakely</button>
-                        <button onclick="setQuickQuartier('Ivandry')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Ivandry</button>
-                        <button onclick="setQuickQuartier('Ankorondrano')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Ankorondrano</button>
-                        <button onclick="setQuickQuartier('Ambatobe')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Ambatobe</button>
-                        <button onclick="setQuickQuartier('Mahamasina')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Mahamasina</button>
+
+                    <!-- Détails Livraison (déployés quand "À livrer" est sélectionné) -->
+                    <div id="delivery-details-box" class="hidden space-y-2">
+                        <div class="flex items-center gap-1.5">
+                            <input 
+                                type="text" 
+                                id="deliv-address-input"
+                                oninput="state.deliveryAddress = this.value; persistState();"
+                                placeholder="Adresse / Quartier..." 
+                                class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
+                            >
+                            <select id="deliv-fee-select" onchange="setDeliveryFee(parseFloat(this.value))" title="Frais de livraison" class="h-9 px-2 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                                <option value="0">0 Ar</option>
+                                <option value="3000" selected>3 000 Ar</option>
+                                <option value="5000">5 000 Ar</option>
+                                <option value="8000">8 000 Ar</option>
+                            </select>
+                        </div>
+                        <!-- Puces rapides Quartiers -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                            <button onclick="setQuickQuartier('Analakely')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Analakely</button>
+                            <button onclick="setQuickQuartier('Ivandry')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Ivandry</button>
+                            <button onclick="setQuickQuartier('Ankorondrano')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Ankorondrano</button>
+                            <button onclick="setQuickQuartier('Ambatobe')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Ambatobe</button>
+                            <button onclick="setQuickQuartier('Mahamasina')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hover:border-[#559938] shrink-0">Mahamasina</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1057,6 +1065,38 @@
         </div>
     </div>
 
+    <!-- MODALE SAISIE DIRECTE DE QUANTITÉ (RACCORDÉ SUR LE CHIFFRE DU TICKET) -->
+    <div id="modal-quick-qty" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-[#1C1E21] border-t sm:border border-[#E5E7E1] dark:border-[#2D3137] w-full max-w-xs rounded-t-3xl sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 id="quick-qty-title" class="font-bold text-sm truncate">Quantité article</h3>
+                    <p id="quick-qty-stock" class="text-[11px] font-mono text-[#646E66] dark:text-[#98A09B]">Stock max : 0</p>
+                </div>
+                <button onclick="closeModal('modal-quick-qty')" class="w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] flex items-center justify-center text-[#646E66] shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1.5">
+                <button onclick="applyQuickQtyPreset(1)" class="touch-btn h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] font-mono font-bold text-xs">1</button>
+                <button onclick="applyQuickQtyPreset(2)" class="touch-btn h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] font-mono font-bold text-xs">2</button>
+                <button onclick="applyQuickQtyPreset(3)" class="touch-btn h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] font-mono font-bold text-xs">3</button>
+                <button onclick="applyQuickQtyPreset(5)" class="touch-btn h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] font-mono font-bold text-xs">5</button>
+                <button onclick="applyQuickQtyPreset(10)" class="touch-btn h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] font-mono font-bold text-xs">10</button>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Saisie directe (0 pour retirer)</label>
+                <input type="number" inputmode="numeric" min="0" id="quick-qty-input" class="w-full h-11 px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono font-bold text-base focus:outline-none focus:border-[#559938]">
+            </div>
+
+            <button onclick="submitQuickQty()" class="touch-btn w-full h-11 rounded-xl bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] text-white font-bold text-xs">
+                Valider la quantité
+            </button>
+        </div>
+    </div>
+
     <!-- TOAST DE NOTIFICATION DISCRET (AU-DESSUS DE LA BARRE FLOTTANTE SUR MOBILE) -->
     <div id="toast-box" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-max max-w-[92vw]"></div>
 
@@ -1239,104 +1279,183 @@
         }
 
         // --- ÉTAT GLOBAL ---
-        let state = {
-            products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
-            selectedCategory: 'all',
-            selectedProductId: 2,
-            searchQuery: '',
-            currentPage: 1,
-            pageSize: 12,
-            currency: 'MGA',
-            orderNumber: 1042,
-            fulfillmentMode: 'pickup',
-            scheduledDate: getFrenchDate(0),
-            timeSlot: 'Dès que possible',
-            customerName: '',
-            customerPhone: '',
-            deliveryAddress: '',
-            deliveryFee: 3000,
-            mobileCartOpen: false,
-            cart: [
-                { id: 1, qty: 1 },
-                { id: 4, qty: 1 },
-                { id: 7, qty: 1 },
-                { id: 10, qty: 1 }
-            ],
-            discountPercent: 0,
-            taxRate: 0.20,
-            orderNote: '',
-            heldOrders: [],
-            activePayMethod: 'MVola',
-            addedPayments: [],
-            completedSales: [
-                {
-                    id: 1041,
-                    time: '17:45',
-                    mode: 'delivery',
-                    date: getFrenchDate(0),
-                    slot: '18h30 - 19h30',
-                    customer: 'Rasoa Hanitra',
-                    phone: '034 12 889 10',
-                    address: 'Ivandry',
-                    total: 39500,
-                    status: 'En livraison',
-                    payments: [{ method: 'MVola', amount: 39500, phone: '034 12 889 10', ref: 'MV-78412', status: 'Reçu' }]
-                },
-                {
-                    id: 1040,
-                    time: '16:20',
-                    mode: 'pickup',
-                    date: getFrenchDate(0),
-                    slot: '16h30 - 17h30',
-                    customer: 'Andry Rakoto',
-                    phone: '032 55 102 44',
-                    address: '',
-                    total: 27000,
-                    status: 'Soldé / Livré',
-                    payments: [{ method: 'Orange Money', amount: 27000, phone: '032 55 102 44', ref: 'OM-90124', status: 'Reçu' }]
-                },
-                {
-                    id: 1039,
-                    time: '14:50',
-                    mode: 'delivery',
-                    date: getFrenchDate(1),
-                    slot: '11h30 - 12h30',
-                    customer: 'Mialy Rabe',
-                    phone: '033 77 410 99',
-                    address: 'Ambatobe',
-                    total: 52000,
-                    status: 'Paiement à la livraison',
-                    payments: [{ method: 'Paiement à la livraison', amount: 52000, detail: 'À encaisser par le livreur', status: 'En attente' }]
-                }
-            ],
-            consigneReturns: [
-                {
-                    id: 'CG-201',
-                    time: '09:35',
-                    date: getFrenchDate(0),
-                    items: [
-                        { containerType: 'Bouteille Lait Verre 1L', qty: 3, unitPrice: 2000 },
-                        { containerType: 'Bocal Miel / Confiture', qty: 1, unitPrice: 1500 }
-                    ],
-                    total: 7500,
-                    customer: 'Solo Randria • 034 01 456 78',
-                    payoutMethod: 'Déduction sur ticket'
-                },
-                {
-                    id: 'CG-202',
-                    time: '10:50',
-                    date: getFrenchDate(0),
-                    items: [
-                        { containerType: 'Bocal Miel / Confiture', qty: 2, unitPrice: 1500 }
-                    ],
-                    total: 3000,
-                    customer: 'Client comptoir',
-                    payoutMethod: 'Cash'
-                }
-            ],
-            consigneDraftItems: [],
-            historyFilter: 'all'
-        };
+        const STORAGE_KEY = 'ilay_fody_pos_static_v1';
+        let quickQtyTargetProductId = null;
+
+        function createInitialState() {
+            return {
+                products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+                selectedCategory: 'all',
+                selectedProductId: 2,
+                searchQuery: '',
+                currentPage: 1,
+                pageSize: 12,
+                currency: 'MGA',
+                orderNumber: 1042,
+                fulfillmentMode: 'pickup',
+                scheduledDate: getFrenchDate(0),
+                timeSlot: 'Dès que possible',
+                customerName: '',
+                customerPhone: '',
+                deliveryAddress: '',
+                deliveryFee: 3000,
+                mobileCartOpen: false,
+                cart: [
+                    { id: 1, qty: 1 },
+                    { id: 4, qty: 1 },
+                    { id: 7, qty: 1 },
+                    { id: 10, qty: 1 }
+                ],
+                discountPercent: 0,
+                taxRate: 0.20,
+                orderNote: '',
+                heldOrders: [],
+                activePayMethod: 'MVola',
+                addedPayments: [],
+                completedSales: [
+                    {
+                        id: 1041,
+                        time: '17:45',
+                        mode: 'delivery',
+                        date: getFrenchDate(0),
+                        slot: '18h30 - 19h30',
+                        customer: 'Rasoa Hanitra',
+                        phone: '034 12 889 10',
+                        address: 'Ivandry',
+                        total: 39500,
+                        status: 'En livraison',
+                        payments: [{ method: 'MVola', amount: 39500, phone: '034 12 889 10', ref: 'MV-78412', status: 'Reçu' }]
+                    },
+                    {
+                        id: 1040,
+                        time: '16:20',
+                        mode: 'pickup',
+                        date: getFrenchDate(0),
+                        slot: '16h30 - 17h30',
+                        customer: 'Andry Rakoto',
+                        phone: '032 55 102 44',
+                        address: '',
+                        total: 27000,
+                        status: 'Soldé / Livré',
+                        payments: [{ method: 'Orange Money', amount: 27000, phone: '032 55 102 44', ref: 'OM-90124', status: 'Reçu' }]
+                    },
+                    {
+                        id: 1039,
+                        time: '14:50',
+                        mode: 'delivery',
+                        date: getFrenchDate(1),
+                        slot: '11h30 - 12h30',
+                        customer: 'Mialy Rabe',
+                        phone: '033 77 410 99',
+                        address: 'Ambatobe',
+                        total: 52000,
+                        status: 'Paiement à la livraison',
+                        payments: [{ method: 'Paiement à la livraison', amount: 52000, detail: 'À encaisser par le livreur', status: 'En attente' }]
+                    }
+                ],
+                consigneReturns: [
+                    {
+                        id: 'CG-201',
+                        time: '09:35',
+                        date: getFrenchDate(0),
+                        items: [
+                            { containerType: 'Bouteille Lait Verre 1L', qty: 3, unitPrice: 2000 },
+                            { containerType: 'Bocal Miel / Confiture', qty: 1, unitPrice: 1500 }
+                        ],
+                        total: 7500,
+                        customer: 'Solo Randria • 034 01 456 78',
+                        payoutMethod: 'Déduction sur ticket'
+                    },
+                    {
+                        id: 'CG-202',
+                        time: '10:50',
+                        date: getFrenchDate(0),
+                        items: [
+                            { containerType: 'Bocal Miel / Confiture', qty: 2, unitPrice: 1500 }
+                        ],
+                        total: 3000,
+                        customer: 'Client comptoir',
+                        payoutMethod: 'Cash'
+                    }
+                ],
+                consigneDraftItems: [],
+                historyFilter: 'all'
+            };
+        }
+
+        function loadPersistedState() {
+            const base = createInitialState();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return base;
+                const parsed = JSON.parse(raw);
+                return {
+                    ...base,
+                    ...parsed,
+                    mobileCartOpen: false,
+                    consigneDraftItems: []
+                };
+            } catch (err) {
+                return base;
+            }
+        }
+
+        function persistState() {
+            try {
+                const snapshot = {
+                    products: state.products,
+                    selectedCategory: state.selectedCategory,
+                    selectedProductId: state.selectedProductId,
+                    currentPage: state.currentPage,
+                    pageSize: state.pageSize,
+                    currency: state.currency,
+                    orderNumber: state.orderNumber,
+                    fulfillmentMode: state.fulfillmentMode,
+                    scheduledDate: state.scheduledDate,
+                    timeSlot: state.timeSlot,
+                    customerName: state.customerName,
+                    customerPhone: state.customerPhone,
+                    deliveryAddress: state.deliveryAddress,
+                    deliveryFee: state.deliveryFee,
+                    cart: state.cart,
+                    discountPercent: state.discountPercent,
+                    orderNote: state.orderNote,
+                    heldOrders: state.heldOrders,
+                    completedSales: state.completedSales,
+                    consigneReturns: state.consigneReturns,
+                    historyFilter: state.historyFilter
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+            } catch (err) {
+                // Ignore les erreurs de quota localStorage en navigation privée
+            }
+        }
+
+        function resetDemoData() {
+            closeAllCartMenus();
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {}
+            state = createInitialState();
+            document.getElementById('order-id-pill').textContent = `#IF-${state.orderNumber}`;
+            document.getElementById('order-date-input').value = state.scheduledDate;
+            document.getElementById('page-size-select').value = String(state.pageSize);
+            document.getElementById('order-note-inline').value = '';
+            document.getElementById('deliv-client-input').value = '';
+            document.getElementById('deliv-phone-input').value = '';
+            document.getElementById('deliv-address-input').value = '';
+            document.getElementById('deliv-fee-select').value = String(state.deliveryFee);
+            setFulfillmentMode(state.fulfillmentMode);
+            updateSchedulePills();
+            renderCategories();
+            renderProducts();
+            renderCart();
+            updateHeldBadges();
+            updateConsigneBadges();
+            showToast('Démo réinitialisée pour présentation');
+        }
+
+        let state = loadPersistedState();
 
         // --- GESTION TIROIR / FEUILLE COMMANDE MOBILE & iPAD PORTRAIT ---
         function setMobileCartDrawer(open) {
@@ -1382,6 +1501,7 @@
                     btn.className = 'curr-pill px-2.5 py-1.5 rounded-md text-[#646E66] dark:text-[#98A09B]';
                 }
             });
+            persistState();
             renderProducts();
             renderCart();
             renderZReport();
@@ -1426,6 +1546,7 @@
         function setQuickQuartier(quartier) {
             state.deliveryAddress = quartier;
             document.getElementById('deliv-address-input').value = quartier;
+            persistState();
         }
 
         function setScheduleQuick(preset) {
@@ -1453,6 +1574,7 @@
 
         function setDeliveryFee(feeMGA) {
             state.deliveryFee = feeMGA;
+            persistState();
             renderCart();
         }
 
@@ -1713,6 +1835,7 @@
             } else {
                 state.cart.push({ id: productId, qty: 1 });
             }
+            persistState();
             renderProducts();
             renderCart();
 
@@ -1720,6 +1843,60 @@
             if (window.innerWidth < 1024 && !state.mobileCartOpen && prod) {
                 showToast(`+1 ${prod.name}`);
             }
+        }
+
+        // --- SAISIE DIRECTE DE QUANTITÉ SUR LE TICKET ---
+        function openQuickQtyModal(productId) {
+            const prod = state.products.find(p => p.id === productId);
+            const item = state.cart.find(c => c.id === productId);
+            if (!prod || !item) return;
+
+            quickQtyTargetProductId = productId;
+            document.getElementById('quick-qty-title').textContent = prod.name;
+            document.getElementById('quick-qty-stock').textContent = `Stock disponible : ${prod.stock}`;
+            const input = document.getElementById('quick-qty-input');
+            input.max = prod.stock;
+            input.value = item.qty;
+            openModal('modal-quick-qty');
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 60);
+        }
+
+        function applyQuickQtyPreset(qty) {
+            document.getElementById('quick-qty-input').value = qty;
+            submitQuickQty();
+        }
+
+        function submitQuickQty() {
+            if (quickQtyTargetProductId === null) return;
+            const prod = state.products.find(p => p.id === quickQtyTargetProductId);
+            const idx = state.cart.findIndex(c => c.id === quickQtyTargetProductId);
+            if (!prod || idx === -1) {
+                closeModal('modal-quick-qty');
+                return;
+            }
+
+            let nextQty = parseInt(document.getElementById('quick-qty-input').value, 10);
+            if (isNaN(nextQty) || nextQty < 0) nextQty = 0;
+
+            if (nextQty > prod.stock) {
+                nextQty = prod.stock;
+                showToast(`Limité au stock disponible (${prod.stock})`);
+            }
+
+            if (nextQty === 0) {
+                state.cart.splice(idx, 1);
+            } else {
+                state.cart[idx].qty = nextQty;
+            }
+
+            closeModal('modal-quick-qty');
+            quickQtyTargetProductId = null;
+            persistState();
+            renderProducts();
+            renderCart();
         }
 
         // --- RENDU DU PANIER ---
@@ -1757,7 +1934,7 @@
                                 <button onclick="changeCartQty(${item.id}, -1)" class="touch-btn w-11 h-11 rounded-xl bg-white dark:bg-[#1C1E21] hover:border-[#559938] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center">
                                     <i data-lucide="${item.qty === 1 ? 'trash-2' : 'minus'}" class="w-4 h-4 ${item.qty === 1 ? 'text-[#D4382C]' : ''}"></i>
                                 </button>
-                                <span class="w-6 text-center font-bold text-xs sm:text-sm">${item.qty}</span>
+                                <button onclick="openQuickQtyModal(${item.id})" title="Saisir la quantité" class="touch-btn min-w-[28px] h-10 px-1 rounded-lg hover:bg-white dark:hover:bg-[#1C1E21] text-center font-mono font-bold text-xs sm:text-sm underline decoration-dotted underline-offset-4">${item.qty}</button>
                                 <button onclick="changeCartQty(${item.id}, 1)" class="touch-btn w-11 h-11 rounded-xl bg-white dark:bg-[#1C1E21] hover:border-[#559938] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center">
                                     <i data-lucide="plus" class="w-4 h-4"></i>
                                 </button>
@@ -1818,6 +1995,7 @@
 
             state.cart[idx].qty = nextQty;
             if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            persistState();
             renderProducts();
             renderCart();
         }
@@ -1873,13 +2051,15 @@
                 discountPercent: state.discountPercent,
                 fulfillmentMode: state.fulfillmentMode,
                 scheduledDate: state.scheduledDate,
-                customerName: state.customerName
+                customerName: state.customerName,
+                customerPhone: state.customerPhone
             });
             state.orderNumber += 1;
             document.getElementById('order-id-pill').textContent = `#IF-${state.orderNumber}`;
             state.cart = [];
             state.discountPercent = 0;
             updateHeldBadges();
+            persistState();
             renderProducts();
             renderCart();
             showToast('Ticket mis en attente');
@@ -1926,8 +2106,12 @@
             state.discountPercent = resumed.discountPercent;
             setFulfillmentMode(resumed.fulfillmentMode);
             state.customerName = resumed.customerName || '';
+            state.customerPhone = resumed.customerPhone || '';
+            document.getElementById('deliv-client-input').value = state.customerName;
+            document.getElementById('deliv-phone-input').value = state.customerPhone;
             updateHeldBadges();
             closeModal('modal-held');
+            persistState();
             renderProducts();
             renderCart();
         }
@@ -2256,6 +2440,7 @@
             document.getElementById('order-note-inline').value = '';
             setMobileCartDrawer(false);
 
+            persistState();
             closeModal('modal-checkout');
             renderProducts();
             renderCart();
@@ -2443,6 +2628,7 @@
             renderConsigneDraft();
             updateConsignePreview();
             updateConsigneBadges();
+            persistState();
             renderConsignesList();
             showToast(`Retour consigne (${totalUnits} contenant(s)) enregistré`);
         }
@@ -2450,6 +2636,7 @@
         function deleteConsigneReturn(id) {
             state.consigneReturns = state.consigneReturns.filter(c => c.id !== id);
             updateConsigneBadges();
+            persistState();
             renderConsignesList();
             showToast('Retour de consigne supprimé');
         }
@@ -2569,6 +2756,7 @@
             const target = state.completedSales.find(s => s.id === orderId);
             if (target) {
                 target.status = 'Soldé / Livré';
+                persistState();
                 renderOrderHistory();
                 showToast(`Commande #IF-${orderId} marquée soldée / livrée`);
             }
@@ -2638,6 +2826,7 @@
             document.getElementById('new-prod-desc').value = '';
 
             closeModal('modal-add-product');
+            persistState();
             renderCategories();
             renderProducts();
             showToast(`« ${name} » ajouté au catalogue (${stock} en stock)`);
@@ -2682,8 +2871,16 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('order-id-pill').textContent = `#IF-${state.orderNumber}`;
             document.getElementById('order-date-input').value = state.scheduledDate;
             document.getElementById('page-size-select').value = String(state.pageSize);
+            document.getElementById('order-note-inline').value = state.orderNote || '';
+            document.getElementById('deliv-client-input').value = state.customerName || '';
+            document.getElementById('deliv-phone-input').value = state.customerPhone || '';
+            document.getElementById('deliv-address-input').value = state.deliveryAddress || '';
+            document.getElementById('deliv-fee-select').value = String(state.deliveryFee);
+            setFulfillmentMode(state.fulfillmentMode);
+            updateSchedulePills();
             renderCategories();
             renderProducts();
             renderCart();
