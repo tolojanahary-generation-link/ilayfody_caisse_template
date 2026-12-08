@@ -68,10 +68,6 @@
         .touch-btn:active {
             transform: scale(0.97);
         }
-        html.dark input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.82);
-            cursor: pointer;
-        }
         /* Impression ticket thermique */
         @media print {
             body * {
@@ -97,17 +93,17 @@
     <!-- ==================== 1. EN-TÊTE ADAPTATIF (DESKTOP, iPAD & SMARTPHONE) ==================== -->
     <header class="shrink-0 bg-white dark:bg-[#1C1E21] border-b border-[#E5E7E1] dark:border-[#2D3137] px-3 sm:px-5 z-30">
         
-        <!-- Ligne Principale (Desktop/iPad Paysage = unique ligne ; Mobile/iPad Portrait = ligne haute) -->
+        <!-- Ligne Principale -->
         <div class="h-14 lg:h-16 flex items-center justify-between gap-2.5 sm:gap-4">
             
-            <!-- Gauche : Bouton Tiroir + Logo Ilay Fody + Recherche Desktop (`lg:flex`) -->
-            <div class="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0">
+            <!-- Gauche : Bouton Tiroir + Logo Ilay Fody -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                 <button onclick="openCommandCenter('zreport')" title="Z de Caisse, Historique & Devises" class="touch-btn w-11 h-11 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5] hover:border-[#559938] dark:hover:border-[#5B9A40] shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
 
-                <!-- Identité Visuelle Ilay Fody -->
-                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <!-- Identité Visuelle Ilay Fody (clic = retour au catalogue) -->
+                <button type="button" onclick="switchLeftView('catalog')" class="flex items-center gap-2 sm:gap-2.5 shrink-0 text-left">
                     <!-- Médaillon Vitrail Oiseau Fody -->
                     <svg class="w-9 h-9 sm:w-10 sm:h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="50" cy="50" r="46" fill="#E59E1B" stroke="#1B211C" stroke-width="4.5"/>
@@ -131,27 +127,12 @@
                     </svg>
                     <div class="leading-tight">
                         <div class="font-extrabold text-sm sm:text-[15px] tracking-tight text-[#1B211C] dark:text-[#E5E7E5]">Ilay Fody</div>
-                        <div class="text-[10px] sm:text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hidden xs:block sm:block">Épicerie, Nature, Primeur</div>
+                        <div class="text-[10px] sm:text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] hidden sm:block">Épicerie, Nature, Primeur</div>
                     </div>
-                </div>
-
-                <!-- Champ de Recherche Desktop & iPad Paysage (`lg:block`) -->
-                <div class="relative flex-1 max-w-md hidden lg:block ml-2">
-                    <i data-lucide="search" class="w-4 h-4 text-[#646E66] dark:text-[#98A09B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input 
-                        type="text" 
-                        id="search-input-desktop"
-                        oninput="handleSearch(this.value)"
-                        placeholder="Rechercher un produit, rayon..." 
-                        class="w-full h-11 pl-10 pr-9 rounded-full bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-sm text-[#1B211C] dark:text-[#E5E7E5] placeholder:text-[#646E66] dark:placeholder:text-[#98A09B] focus:outline-none focus:border-[#559938] dark:focus:border-[#5B9A40] transition-colors"
-                    >
-                    <button id="clear-search-btn-desktop" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#646E66] hover:text-[#D4382C] p-1">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
+                </button>
             </div>
 
-            <!-- Droite : Bascule Thème, Suivi & Z, + Article, Profil Caissier -->
+            <!-- Droite : Bascule Thème, Suivi & Z, Section Consignes, + Article, Profil Caissier -->
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <!-- Bascule Mode Clair ("Lumière Nature") / Mode Sombre ("Ardoise Douce") -->
                 <button 
@@ -174,11 +155,11 @@
                     </span>
                 </button>
 
-                <!-- Accès Direct Retours Consignes -->
-                <button onclick="openCommandCenter('consignes')" title="Retours de Consignes" class="touch-btn h-11 px-3 rounded-full bg-[#E59E1B]/12 dark:bg-[#DF9A26]/15 border border-[#E59E1B]/40 dark:border-[#DF9A26]/40 hover:border-[#E59E1B] dark:hover:border-[#DF9A26] flex items-center gap-1.5 text-xs font-bold text-[#9E6A0C] dark:text-[#DF9A26]">
+                <!-- Accès Direct Section Retours de Consignes -->
+                <button id="btn-header-consignes" onclick="toggleConsignesSection()" title="Ouvrir la section dédiée aux Retours de Consignes" class="touch-btn h-11 px-3 rounded-full bg-[#E59E1B]/12 dark:bg-[#DF9A26]/15 border border-[#E59E1B]/40 dark:border-[#DF9A26]/40 hover:border-[#E59E1B] dark:hover:border-[#DF9A26] flex items-center gap-1.5 text-xs font-bold text-[#9E6A0C] dark:text-[#DF9A26]">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span class="hidden md:inline">Consignes</span>
-                    <span id="header-consignes-badge" class="px-1.5 py-0.5 rounded-full bg-[#E59E1B]/25 dark:bg-[#DF9A26]/25 font-mono text-[10px] font-bold">2</span>
+                    <span id="header-consignes-badge" class="px-1.5 py-0.5 rounded-full bg-[#E59E1B]/25 dark:bg-[#DF9A26]/25 font-mono text-[10px] font-bold">4</span>
                 </button>
 
                 <!-- Bouton Principal Pilule : + Article -->
@@ -200,28 +181,12 @@
             </div>
         </div>
 
-        <!-- Seconde Ligne Mobile & iPad Portrait (`lg:hidden`) : Recherche + Sélecteur d'Onglets Segmenté -->
-        <div class="lg:hidden pb-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <!-- Champ de Recherche Mobile/Tablette Portrait -->
-            <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-[#646E66] dark:text-[#98A09B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input 
-                    type="text" 
-                    id="search-input-mobile"
-                    oninput="handleSearch(this.value)"
-                    placeholder="Rechercher un produit..." 
-                    class="w-full h-11 pl-10 pr-9 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-sm text-[#1B211C] dark:text-[#E5E7E5] placeholder:text-[#646E66] dark:placeholder:text-[#98A09B] focus:outline-none focus:border-[#559938] dark:focus:border-[#5B9A40]"
-                >
-                <button id="clear-search-btn-mobile" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#646E66] hover:text-[#D4382C] p-1.5">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Sélecteur d'Onglets Segmenté (Catalogue | Commande (N)) -->
-            <div class="grid grid-cols-2 p-1 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] sm:w-72 shrink-0">
+        <!-- Seconde Ligne Mobile & iPad Portrait (`lg:hidden`) : Sélecteur d'Onglets Segmenté -->
+        <div class="lg:hidden pb-2.5">
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137]">
                 <button id="seg-tab-catalog" onclick="setMobileCartDrawer(false)" class="touch-btn h-9 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 bg-[#559938] dark:bg-[#5B9A40] text-white">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                    <span>Catalogue</span>
+                    <span id="seg-tab-left-label">Catalogue</span>
                 </button>
                 <button id="seg-tab-order" onclick="setMobileCartDrawer(true)" class="touch-btn h-9 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 text-[#646E66] dark:text-[#98A09B]">
                     <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
@@ -234,77 +199,241 @@
     <!-- ==================== 2. CONTENU PRINCIPAL SPLIT-SCREEN ==================== -->
     <main class="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5 p-3 sm:p-4 lg:p-5 overflow-hidden">
 
-        <!-- ========== PANNEAU GAUCHE : RAYONS & CATALOGUE ========== -->
+        <!-- ========== PANNEAU GAUCHE : RAYONS & CATALOGUE OU SECTION DÉDIÉE CONSIGNES ========== -->
         <section class="flex-1 min-w-0 min-h-0 bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] rounded-2xl p-3.5 sm:p-5 flex flex-col overflow-hidden">
 
-            <!-- En-tête Rayons + Flèches Précédent / Suivant -->
-            <div class="flex items-center justify-between gap-2 mb-2.5 sm:mb-3 shrink-0">
-                <h2 class="text-sm sm:text-base font-bold tracking-tight text-[#1B211C] dark:text-[#E5E7E5]">Rayons</h2>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="cycleCategory(-1)" title="Rayon précédent" class="touch-btn w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5]">
+            <!-- VUE A : RAYONS & CATALOGUE PRODUITS -->
+            <div id="view-catalog" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+                <!-- En-tête Rayons + Barre de recherche intégrée + Flèches Précédent / Suivant -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5 sm:mb-3 shrink-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-sm sm:text-base font-bold tracking-tight text-[#1B211C] dark:text-[#E5E7E5]">Rayons</h2>
+                        <!-- Filtres rapides Stock faible / En rupture -->
+                        <button id="filter-stock-low" onclick="toggleStockFilter('low')" class="touch-btn h-8 px-2.5 rounded-full border border-[#E5E7E1] dark:border-[#2D3137] bg-[#F7F8F5] dark:bg-[#23262A] text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#E59E1B]"></span>
+                            <span>Stock faible</span>
+                            <span id="count-stock-low" class="font-mono text-[10px]">0</span>
+                        </button>
+                        <button id="filter-stock-out" onclick="toggleStockFilter('out')" class="touch-btn h-8 px-2.5 rounded-full border border-[#E5E7E1] dark:border-[#2D3137] bg-[#F7F8F5] dark:bg-[#23262A] text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#D4382C]"></span>
+                            <span>En rupture</span>
+                            <span id="count-stock-out" class="font-mono text-[10px]">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Recherche descendue dans la section Rayons + Flèches navigation -->
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto flex-1 sm:flex-initial justify-end">
+                        <div class="relative flex-1 sm:w-60 md:w-72">
+                            <i data-lucide="search" class="w-4 h-4 text-[#646E66] dark:text-[#98A09B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input 
+                                type="text" 
+                                id="search-input"
+                                autocomplete="off"
+                                autocorrect="off"
+                                spellcheck="false"
+                                oninput="handleSearch(this.value)"
+                                placeholder="Rechercher un produit, rayon..." 
+                                class="w-full h-10 pl-9 pr-8 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5] placeholder:text-[#646E66] dark:placeholder:text-[#98A09B] focus:outline-none focus:border-[#559938] dark:focus:border-[#5B9A40] transition-colors"
+                            >
+                            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#646E66] hover:text-[#D4382C] p-1">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <button onclick="cycleCategory(-1)" title="Rayon précédent" class="touch-btn w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5] shrink-0">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="cycleCategory(1)" title="Rayon suivant" class="touch-btn w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5] shrink-0">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rangée des Catégories -->
+                <div id="categories-row" class="flex xl:grid xl:grid-cols-5 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x shrink-0 pb-0.5">
+                    <!-- Catégories générées dynamiquement -->
+                </div>
+
+                <!-- Sous-en-tête : Compteur de résultats à droite + Taille de page -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-3 sm:mt-4 mb-2.5 sm:mb-3 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">Sélection fraîche du jour</span>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#646E66] dark:text-[#98A09B]">
+                            <span class="hidden sm:inline">• Afficher :</span>
+                            <select id="page-size-select" onchange="setPageSize(this.value)" title="Nombre de produits par page" class="h-7 px-2 rounded-lg bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-[11px] font-bold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                                <option value="12">12</option>
+                                <option value="24">24</option>
+                                <option value="48">48</option>
+                                <option value="100">100</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">
+                        Affichage de <span id="results-range" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">1–12</span> sur <span id="results-count" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">12</span> produits
+                    </div>
+                </div>
+
+                <!-- Grille de Produits -->
+                <div class="flex-1 min-h-0 overflow-y-auto pos-scroll pr-0.5 pb-4">
+                    <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
+                        <!-- Cartes produits générées dynamiquement -->
+                    </div>
+
+                    <!-- État recherche vide -->
+                    <div id="empty-products-state" class="hidden h-56 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center text-[#646E66] mb-2.5">
+                            <i data-lucide="search-x" class="w-5 h-5"></i>
+                        </div>
+                        <p class="font-bold text-sm">Aucun produit trouvé</p>
+                        <p class="text-xs text-[#646E66] dark:text-[#98A09B] mt-1">Essayez un autre mot-clé, réinitialisez les filtres ou créez un nouvel article.</p>
+                    </div>
+                </div>
+
+                <!-- Barre de Pagination Tactile -->
+                <div id="pagination-bar" class="hidden shrink-0 pt-2.5 mt-1 border-t border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between gap-2 pb-16 lg:pb-0">
+                    <button id="btn-prev-page" onclick="changePage(-1)" class="touch-btn h-10 px-3 sm:px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Précédent</span>
                     </button>
-                    <button onclick="cycleCategory(1)" title="Rayon suivant" class="touch-btn w-10 h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] hover:text-[#1B211C] dark:hover:text-[#E5E7E5]">
+
+                    <div id="pagination-pages" class="flex items-center gap-1 overflow-x-auto no-scrollbar px-1">
+                        <!-- Numéros de pages générés dynamiquement -->
+                    </div>
+
+                    <button id="btn-next-page" onclick="changePage(1)" class="touch-btn h-10 px-3 sm:px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">
+                        <span class="hidden sm:inline">Suivant</span>
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Rangée des Catégories -->
-            <div id="categories-row" class="flex xl:grid xl:grid-cols-5 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x shrink-0 pb-0.5">
-                <!-- Catégories générées dynamiquement -->
-            </div>
-
-            <!-- Sous-en-tête : Compteur de résultats à droite + Taille de page -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 sm:mt-4 mb-2.5 sm:mb-3 shrink-0">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">Sélection fraîche du jour</span>
-                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#646E66] dark:text-[#98A09B]">
-                        <span class="hidden sm:inline">• Afficher :</span>
-                        <select id="page-size-select" onchange="setPageSize(this.value)" title="Nombre de produits par page" class="h-7 px-2 rounded-lg bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-[11px] font-bold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
-                            <option value="12">12</option>
-                            <option value="24">24</option>
-                            <option value="48">48</option>
-                            <option value="100">100</option>
-                        </select>
-                    </label>
-                </div>
-                <div class="text-xs font-medium text-[#646E66] dark:text-[#98A09B]">
-                    Affichage de <span id="results-range" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">1–12</span> sur <span id="results-count" class="font-bold text-[#1B211C] dark:text-[#E5E7E5]">12</span> produits
-                </div>
-            </div>
-
-            <!-- Grille de Produits (2 cols Smartphone, 3 cols iPad Portrait, 2 cols iPad Paysage lg, 3 cols Desktop xl) -->
-            <div class="flex-1 min-h-0 overflow-y-auto pos-scroll pr-0.5 pb-4">
-                <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
-                    <!-- Cartes produits générées dynamiquement -->
-                </div>
-
-                <!-- État recherche vide -->
-                <div id="empty-products-state" class="hidden h-56 flex flex-col items-center justify-center text-center">
-                    <div class="w-12 h-12 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center text-[#646E66] mb-2.5">
-                        <i data-lucide="search-x" class="w-5 h-5"></i>
+            <!-- VUE B : SECTION DÉDIÉE AUX RETOURS DE CONSIGNES & CRÉDIT CLIENT -->
+            <div id="view-consignes" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+                <!-- En-tête de la section Consignes -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3 border-b border-[#E5E7E1] dark:border-[#2D3137] shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-[#E59E1B]/15 dark:bg-[#DF9A26]/20 text-[#9E6A0C] dark:text-[#DF9A26] flex items-center justify-center shrink-0">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold tracking-tight text-[#1B211C] dark:text-[#E5E7E5]">Retours de Consignes &amp; Crédit Client</h2>
+                            <p class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Composez un retour multi-contenants pour créditer le compte client ou rembourser</p>
+                        </div>
                     </div>
-                    <p class="font-bold text-sm">Aucun produit trouvé</p>
-                    <p class="text-xs text-[#646E66] dark:text-[#98A09B] mt-1">Essayez un autre mot-clé ou créez un nouvel article.</p>
-                </div>
-            </div>
 
-            <!-- Barre de Pagination Tactile -->
-            <div id="pagination-bar" class="hidden shrink-0 pt-2.5 mt-1 border-t border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between gap-2 pb-16 lg:pb-0">
-                <button id="btn-prev-page" onclick="changePage(-1)" class="touch-btn h-10 px-3 sm:px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Précédent</span>
-                </button>
-
-                <div id="pagination-pages" class="flex items-center gap-1 overflow-x-auto no-scrollbar px-1">
-                    <!-- Numéros de pages générés dynamiquement -->
+                    <button onclick="switchLeftView('catalog')" class="touch-btn h-10 px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5] flex items-center gap-1.5">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-[#559938] dark:text-[#86C36B]"></i>
+                        <span>Retour au catalogue</span>
+                    </button>
                 </div>
 
-                <button id="btn-next-page" onclick="changePage(1)" class="touch-btn h-10 px-3 sm:px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] dark:hover:border-[#5B9A40] disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">
-                    <span class="hidden sm:inline">Suivant</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
+                <!-- Contenu scrollable en 2 colonnes sur grand écran -->
+                <div class="flex-1 min-h-0 overflow-y-auto pos-scroll pr-0.5 pb-16 lg:pb-2 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                    
+                    <!-- Colonne Composition d'un retour multi-contenants (7 cols) -->
+                    <div class="xl:col-span-7 p-4 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5]">Nouveau retour multi-contenants</h3>
+                                <p class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Ajoutez plusieurs types de bouteilles, bocaux ou caisses sur un même retour</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] font-mono text-xs font-bold">
+                                Total : <span id="consigne-preview-total">0 Ar</span>
+                            </span>
+                        </div>
+
+                        <!-- Ajout d'un contenant -->
+                        <div class="p-3.5 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-6">
+                                    <label class="block text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] mb-1">Type de contenant</label>
+                                    <select id="consigne-type-select" onchange="onConsigneTypeChange()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                                        <option value="Bouteille Lait Verre 1L|2000">Bouteille Lait Verre 1L (2 000 Ar)</option>
+                                        <option value="Bocal Miel / Confiture|1500">Bocal Miel / Confiture (1 500 Ar)</option>
+                                        <option value="Bidon Huile / Vrac 5L|5000">Bidon Huile / Vrac 5L (5 000 Ar)</option>
+                                        <option value="Caisse Maraîchère|8000">Caisse Maraîchère (8 000 Ar)</option>
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:col-span-6 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] mb-1">Quantité</label>
+                                        <input type="number" inputmode="numeric" min="1" id="consigne-qty-input" value="1" oninput="updateConsignePreview()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono font-bold text-xs text-center focus:outline-none focus:border-[#559938]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] mb-1">Valeur unit. (Ar)</label>
+                                        <input type="number" inputmode="numeric" min="0" step="100" id="consigne-unit-input" value="2000" oninput="updateConsignePreview()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-xs text-right focus:outline-none focus:border-[#559938]">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="addContenantToDraft()" class="touch-btn w-full h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] hover:border-[#559938] border border-[#E5E7E1] dark:border-[#2D3137] text-[#1B211C] dark:text-[#E5E7E5] font-bold text-xs flex items-center justify-center gap-1.5">
+                                <i data-lucide="plus-circle" class="w-4 h-4 text-[#559938] dark:text-[#86C36B]"></i>
+                                <span>Ajouter ce contenant au retour</span>
+                            </button>
+                        </div>
+
+                        <!-- Liste des contenants du retour en cours -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B]">
+                                <span>Contenants dans ce retour</span>
+                                <span id="consigne-draft-count" class="font-mono">0 contenant(s)</span>
+                            </div>
+                            <div id="consigne-draft-items" class="space-y-1.5 max-h-48 overflow-y-auto pos-scroll"></div>
+                        </div>
+
+                        <!-- Client bénéficiaire & Destination (Crédit Consigne ou Remboursement) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#E5E7E1] dark:border-[#2D3137]">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] mb-1">Client bénéficiaire</label>
+                                <select id="consigne-client-select" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] mb-1">Destination du montant</label>
+                                <select id="consigne-payout-select" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                                    <option value="Crédit Consigne Client">Crédit Consigne (moyen de paiement)</option>
+                                    <option value="Cash">Cash (Espèces)</option>
+                                    <option value="MVola">MVola</option>
+                                    <option value="Orange Money">Orange Money</option>
+                                    <option value="Airtel Money">Airtel Money</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button onclick="clearConsigneDraft()" class="touch-btn h-10 px-3.5 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#646E66] dark:text-[#98A09B]">
+                                Vider
+                            </button>
+                            <button onclick="recordConsigneReturn()" class="touch-btn h-10 px-4 rounded-xl bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] text-white font-bold text-xs flex items-center gap-1.5 shadow-xs">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span>Valider le retour</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Colonne Droite : Soldes Crédit Consigne & Historique (5 cols) -->
+                    <div class="xl:col-span-5 space-y-4">
+                        <!-- Soldes Crédit Consigne disponibles par client -->
+                        <div class="p-4 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">Soldes Crédit Consigne</h4>
+                                <span id="consignes-total-credit-badge" class="px-2 py-0.5 rounded-full bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] font-mono text-[11px] font-bold">0 Ar</span>
+                            </div>
+                            <div id="consignes-client-balances" class="space-y-1.5 max-h-44 overflow-y-auto pos-scroll"></div>
+                        </div>
+
+                        <!-- Liste des retours enregistrés -->
+                        <div class="p-4 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">Retours enregistrés (<span id="consignes-list-count">0</span>)</h4>
+                                <span class="text-[11px] font-mono font-bold text-[#9E6A0C] dark:text-[#DF9A26]">
+                                    Cumul : <span id="consignes-cumul-amount">0 Ar</span>
+                                </span>
+                            </div>
+                            <div id="consignes-history-list" class="space-y-2.5 max-h-72 overflow-y-auto pos-scroll"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -332,7 +461,7 @@
         <!-- ========== OVERLAY SOMBRE POUR TIROIR COMMANDE SUR MOBILE / iPAD PORTRAIT ========== -->
         <div id="cart-drawer-backdrop" onclick="setMobileCartDrawer(false)" class="hidden lg:hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-xs transition-opacity"></div>
 
-        <!-- ========== PANNEAU DROIT : COMMANDE EN COURS (FIXE SUR DESKTOP >=1024px, FEUILLE INFÉRIEURE SUR MOBILE, TIROIR LATÉRAL SUR iPAD PORTRAIT) ========== -->
+        <!-- ========== PANNEAU DROIT : COMMANDE EN COURS ========== -->
         <aside id="order-panel-drawer" class="fixed inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 lg:static z-50 lg:z-auto w-full md:w-[420px] lg:w-[395px] xl:w-[430px] h-[92dvh] md:h-full bg-white dark:bg-[#1C1E21] border-t md:border-t-0 md:border-l lg:border border-[#E5E7E1] dark:border-[#2D3137] rounded-t-3xl md:rounded-none lg:rounded-2xl p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:pb-5 flex flex-col justify-between overflow-hidden shadow-2xl lg:shadow-none translate-y-full md:translate-y-0 md:translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
             
             <!-- Poignée visuelle Smartphone (`md:hidden`) -->
@@ -360,29 +489,29 @@
                         </button>
 
                         <div id="popover-cart-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] shadow-xl p-1.5 z-50 text-xs font-medium">
-                            <button onclick="openCommandCenter('consignes')" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center justify-between text-left">
+                            <button onclick="switchLeftView('consignes'); closeAllCartMenus();" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center justify-between text-left">
                                 <span class="flex items-center gap-2.5">
                                     <i data-lucide="rotate-ccw" class="w-4 h-4 text-[#E59E1B]"></i>
                                     <span>Retour consignes</span>
                                 </span>
-                                <span id="menu-consignes-badge" class="px-1.5 py-0.5 rounded bg-[#E59E1B]/20 text-[#9E6A0C] dark:text-[#DF9A26] font-mono text-[10px] font-bold">2</span>
+                                <span id="menu-consignes-badge" class="px-1.5 py-0.5 rounded bg-[#E59E1B]/20 text-[#9E6A0C] dark:text-[#DF9A26] font-mono text-[10px] font-bold">4</span>
                             </button>
                             <button onclick="holdCurrentOrder()" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center gap-2.5 text-left">
                                 <i data-lucide="pause-circle" class="w-4 h-4 text-[#E59E1B]"></i>
                                 <span>Mettre en attente</span>
                             </button>
                             <button onclick="openModal('modal-held')" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center justify-between text-left">
-                        <span class="flex items-center gap-2.5">
-                            <i data-lucide="clock" class="w-4 h-4 text-[#559938] dark:text-[#5B9A40]"></i>
-                            <span>Reprendre un ticket</span>
-                        </span>
-                        <span id="menu-held-badge" class="px-1.5 py-0.5 rounded bg-[#F7F8F5] dark:bg-[#1C1E21] font-mono text-[10px] font-bold">0</span>
-                    </button>
-                    <button onclick="resetDemoData()" class="w-full h-11 px-3 rounded-lg hover:bg-[#E59E1B]/12 flex items-center gap-2.5 text-left text-[#9E6A0C] dark:text-[#DF9A26]">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                        <span>Réinitialiser la démo</span>
-                    </button>
-                    <div class="my-1 border-t border-[#E5E7E1] dark:border-[#2D3137]"></div>
+                                <span class="flex items-center gap-2.5">
+                                    <i data-lucide="clock" class="w-4 h-4 text-[#559938] dark:text-[#5B9A40]"></i>
+                                    <span>Reprendre un ticket</span>
+                                </span>
+                                <span id="menu-held-badge" class="px-1.5 py-0.5 rounded bg-[#F7F8F5] dark:bg-[#1C1E21] font-mono text-[10px] font-bold">0</span>
+                            </button>
+                            <button onclick="resetDemoData()" class="w-full h-11 px-3 rounded-lg hover:bg-[#E59E1B]/12 flex items-center gap-2.5 text-left text-[#9E6A0C] dark:text-[#DF9A26]">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                <span>Réinitialiser la démo</span>
+                            </button>
+                            <div class="my-1 border-t border-[#E5E7E1] dark:border-[#2D3137]"></div>
                             <button onclick="clearCart()" class="w-full h-11 px-3 rounded-lg hover:bg-[#D4382C]/10 flex items-center gap-2.5 text-left text-[#D4382C]">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 <span>Vider le panier</span>
@@ -399,7 +528,7 @@
 
             <!-- 2. BARRE COMPACTE RÉCEPTION (À RÉCUPÉRER / À LIVRER) & DATE / CRÉNEAU -->
             <div class="shrink-0 bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] rounded-xl p-2.5 space-y-2 mb-2.5">
-                <!-- Segmented Switch Retrait vs Livraison (Hauteur tactile 44px) -->
+                <!-- Segmented Switch Retrait vs Livraison -->
                 <div class="grid grid-cols-2 p-1 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137]">
                     <button id="btn-mode-pickup" onclick="setFulfillmentMode('pickup')" class="touch-btn h-9 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 bg-[#559938] dark:bg-[#5B9A40] text-white">
                         <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
@@ -411,27 +540,55 @@
                     </button>
                 </div>
 
-                <!-- Date rapide (Aujourd'hui / Demain / Calendrier) -->
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button onclick="setScheduleQuick('today')" id="sched-today" class="touch-btn h-9 px-2 rounded-lg text-[11px] font-semibold bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] border border-[#559938]/30">
-                        Aujourd'hui
-                    </button>
-                    <button onclick="setScheduleQuick('tomorrow')" id="sched-tomorrow" class="touch-btn h-9 px-2 rounded-lg text-[11px] font-medium bg-white dark:bg-[#1C1E21] text-[#646E66] dark:text-[#98A09B] border border-[#E5E7E1] dark:border-[#2D3137]">
-                        Demain
-                    </button>
-                    <input 
-                        type="date" 
-                        id="order-date-input"
-                        onchange="onCustomDateChange(this.value)"
-                        title="Choisir une date"
-                        class="w-full h-9 px-2 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-mono text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]"
-                    >
+                <!-- Date rapide (Aujourd'hui / Demain / Calendrier pop-up stylisé) -->
+                <div class="relative">
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setScheduleQuick('today')" id="sched-today" class="touch-btn h-9 px-2 rounded-lg text-[11px] font-semibold bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] border border-[#559938]/30">
+                            Aujourd'hui
+                        </button>
+                        <button onclick="setScheduleQuick('tomorrow')" id="sched-tomorrow" class="touch-btn h-9 px-2 rounded-lg text-[11px] font-medium bg-white dark:bg-[#1C1E21] text-[#646E66] dark:text-[#98A09B] border border-[#E5E7E1] dark:border-[#2D3137]">
+                            Demain
+                        </button>
+                        <button type="button" id="btn-custom-calendar" onclick="toggleCustomCalendar(event)" class="touch-btn h-9 px-2 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] text-[11px] font-mono font-semibold text-[#1B211C] dark:text-[#E5E7E5] flex items-center justify-center gap-1.5 truncate">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#559938] dark:text-[#86C36B] shrink-0"></i>
+                            <span id="custom-date-label" class="truncate">Date</span>
+                        </button>
+                    </div>
+
+                    <!-- Calendrier pop-up stylisé (remplace le calendrier gris natif) -->
+                    <div id="custom-calendar-popover" onclick="event.stopPropagation()" class="hidden absolute right-0 top-11 w-72 rounded-2xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] shadow-2xl p-3 z-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <button type="button" onclick="shiftCalendarMonth(-1)" class="touch-btn w-8 h-8 rounded-lg bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <span id="calendar-month-title" class="text-xs font-bold capitalize text-[#1B211C] dark:text-[#E5E7E5]"></span>
+                            <button type="button" onclick="shiftCalendarMonth(1)" class="touch-btn w-8 h-8 rounded-lg bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-[#646E66] dark:text-[#98A09B] mb-1">
+                            <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span>
+                            <span class="text-[#D4382C]">Sam</span><span class="text-[#D4382C]">Dim</span>
+                        </div>
+
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+
+                        <div class="mt-2.5 pt-2 border-t border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between text-[11px]">
+                            <button type="button" onclick="setScheduleQuick('today'); closeCustomCalendar();" class="font-bold text-[#559938] dark:text-[#86C36B] hover:underline">
+                                Aujourd'hui
+                            </button>
+                            <button type="button" onclick="closeCustomCalendar()" class="font-medium text-[#646E66] dark:text-[#98A09B] hover:underline">
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Créneau horaire -->
                 <div class="flex items-center gap-2">
                     <span class="text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] shrink-0">Créneau :</span>
-                    <select id="order-slot-select" onchange="state.timeSlot = this.value" class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-medium text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                    <select id="order-slot-select" onchange="state.timeSlot = this.value; persistState();" class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-medium text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
                         <option value="Dès que possible">Dès que possible</option>
                         <option value="11h30 - 12h30">11h30 - 12h30</option>
                         <option value="12h30 - 13h30">12h30 - 13h30</option>
@@ -440,37 +597,49 @@
                     </select>
                 </div>
 
-                <!-- Informations Client (toujours visibles : retrait & livraison) -->
+                <!-- Informations Client (toujours visibles : retrait & livraison, autocomplete navigateur désactivé) -->
                 <div class="pt-2 border-t border-[#E5E7E1] dark:border-[#2D3137] space-y-2">
                     <div class="relative">
                         <div class="flex items-center gap-1.5">
                             <input 
                                 type="text" 
                                 id="deliv-client-input"
+                                name="ilay_fody_client_lookup"
                                 onfocus="openCustomerSuggestions()"
                                 oninput="onCustomerNameInput(this.value)"
                                 placeholder="Choisir ou saisir un client..." 
-                                autocomplete="off"
+                                autocomplete="new-password"
                                 autocapitalize="words"
                                 autocorrect="off"
                                 spellcheck="false"
                                 aria-autocomplete="list"
                                 class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-medium placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
                             >
-                            <button type="button" onclick="toggleCustomerSuggestions()" title="Liste des clients" class="touch-btn w-9 h-9 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] shrink-0">
+                            <button type="button" onclick="toggleCustomerSuggestions(event)" title="Liste des clients" class="touch-btn w-9 h-9 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] flex items-center justify-center text-[#646E66] dark:text-[#98A09B] shrink-0">
                                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
                             </button>
                         </div>
-                        <div id="customer-suggestions-dropdown" class="hidden absolute left-0 right-0 mt-1 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] shadow-xl max-h-44 overflow-y-auto pos-scroll z-40 p-1 space-y-0.5"></div>
+                        <div id="customer-suggestions-dropdown" class="hidden absolute left-0 right-0 mt-1 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] shadow-xl max-h-48 overflow-y-auto pos-scroll z-40 p-1 space-y-0.5"></div>
                     </div>
 
                     <input 
                         type="tel" 
                         id="deliv-phone-input"
+                        name="ilay_fody_client_phone"
+                        autocomplete="off"
                         oninput="state.customerPhone = this.value; persistState();"
                         placeholder="Téléphone" 
                         class="w-full h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-mono placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
                     >
+
+                    <!-- Bandeau Crédit Consigne disponible du client sélectionné -->
+                    <div id="client-credit-banner" class="hidden px-2.5 py-1.5 rounded-lg bg-[#559938]/12 dark:bg-[#5B9A40]/20 border border-[#559938]/30 flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-[#559938] dark:text-[#86C36B] flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Crédit Consigne disponible</span>
+                        </span>
+                        <span id="client-credit-banner-amount" class="font-mono font-extrabold text-[#559938] dark:text-[#86C36B]">0 Ar</span>
+                    </div>
 
                     <!-- Détails Livraison (déployés quand "À livrer" est sélectionné) -->
                     <div id="delivery-details-box" class="hidden space-y-2">
@@ -478,6 +647,7 @@
                             <input 
                                 type="text" 
                                 id="deliv-address-input"
+                                autocomplete="off"
                                 oninput="state.deliveryAddress = this.value; persistState();"
                                 placeholder="Adresse / Quartier..." 
                                 class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
@@ -525,7 +695,8 @@
                         <input 
                             type="text" 
                             id="order-note-inline"
-                            oninput="state.orderNote = this.value"
+                            autocomplete="off"
+                            oninput="state.orderNote = this.value; persistState();"
                             placeholder="Note (ex: sac kraft, mûr à point)..." 
                             class="w-full h-9 px-3 rounded-lg bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]"
                         >
@@ -557,7 +728,7 @@
                     </div>
                 </div>
 
-                <!-- Bouton Principal Pleine Largeur (Hauteur tactile 48px) -->
+                <!-- Bouton Principal Pleine Largeur -->
                 <button id="pay-button" onclick="openCheckoutModal()" disabled class="touch-btn w-full h-12 bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] dark:hover:bg-[#4E8636] disabled:bg-[#E5E7E1] dark:disabled:bg-[#23262A] disabled:text-[#646E66] dark:disabled:text-[#98A09B] text-white font-bold text-sm rounded-xl transition-all cursor-pointer disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     <span>Continuer vers le paiement</span>
                     <span class="opacity-75">•</span>
@@ -567,7 +738,7 @@
         </aside>
     </main>
 
-    <!-- ==================== 3. MODALE MULTI-PAIEMENTS (BOTTOM-SHEET MOBILE, CENTRÉE iPAD/DESKTOP) ==================== -->
+    <!-- ==================== 3. MODALE MULTI-PAIEMENTS (INCLUANT CRÉDIT CONSIGNE & PAIEMENT DIFFÉRÉ) ==================== -->
     <div id="modal-checkout" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5">
         <div class="bg-white dark:bg-[#1C1E21] border-t sm:border border-[#E5E7E1] dark:border-[#2D3137] w-full max-w-4xl rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[90dvh] pb-[env(safe-area-inset-bottom)] sm:pb-0">
             
@@ -575,7 +746,7 @@
             <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="font-bold text-base sm:text-lg">Encaissement — Commande #<span id="checkout-order-id">IF-1042</span></h3>
-                    <p class="text-xs text-[#646E66] dark:text-[#98A09B]">Sélectionnez un ou plusieurs canaux de règlement</p>
+                    <p class="text-xs text-[#646E66] dark:text-[#98A09B]">Sélectionnez un ou plusieurs canaux de règlement (y compris Crédit Consigne)</p>
                 </div>
                 <button onclick="closeModal('modal-checkout')" class="touch-btn w-11 h-11 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center text-[#646E66]">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -595,6 +766,10 @@
                             </div>
                             <div id="checkout-customer-summary" class="font-medium text-[#1B211C] dark:text-[#E5E7E5]">
                                 Client comptoir
+                            </div>
+                            <div id="checkout-credit-avail-row" class="hidden pt-1 border-t border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between text-[#559938] dark:text-[#86C36B] font-bold">
+                                <span>Crédit Consigne disponible :</span>
+                                <span id="checkout-credit-avail-val" class="font-mono">0 Ar</span>
                             </div>
                         </div>
 
@@ -622,14 +797,14 @@
                         </div>
                     </div>
 
-                    <!-- Option Paiement à la livraison (visible si À livrer) -->
-                    <div id="cod-option-box" class="hidden p-3 rounded-xl bg-[#E59E1B]/10 border border-[#E59E1B]/30 flex items-center justify-between gap-2">
+                    <!-- Option Paiement différé / À la livraison -->
+                    <div id="cod-option-box" class="p-3 rounded-xl bg-[#E59E1B]/10 border border-[#E59E1B]/30 flex items-center justify-between gap-2">
                         <div class="text-xs">
-                            <div class="font-semibold text-[#1B211C] dark:text-[#E5E7E5]">À encaisser à la livraison</div>
-                            <div class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Règlement remis au livreur</div>
+                            <div id="deferred-box-title" class="font-semibold text-[#1B211C] dark:text-[#E5E7E5]">Paiement différé</div>
+                            <div id="deferred-box-sub" class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Règlement ultérieur (hors caisse du jour)</div>
                         </div>
                         <button onclick="finalizeSale(true)" class="touch-btn shrink-0 h-10 px-3.5 rounded-lg bg-[#E59E1B] text-[#1B211C] font-bold text-xs">
-                            Valider ainsi
+                            Enregistrer ainsi
                         </button>
                     </div>
                 </div>
@@ -673,6 +848,16 @@
                                 </div>
                             </button>
 
+                            <button onclick="selectPayMethod('Crédit Consigne')" data-pm="Crédit Consigne" class="pm-btn touch-btn min-h-[54px] p-2.5 rounded-xl border border-[#E5E7E1] dark:border-[#2D3137] bg-white dark:bg-[#1C1E21] text-left flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-[#559938]/15 text-[#559938] dark:text-[#86C36B] flex items-center justify-center shrink-0">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-xs truncate">Crédit Consigne</div>
+                                    <div id="pm-credit-sub" class="text-[10px] font-mono text-[#559938] dark:text-[#86C36B] truncate">Avoir client</div>
+                                </div>
+                            </button>
+
                             <button onclick="selectPayMethod('Virement bancaire')" data-pm="Virement bancaire" class="pm-btn touch-btn min-h-[54px] p-2.5 rounded-xl border border-[#E5E7E1] dark:border-[#2D3137] bg-white dark:bg-[#1C1E21] text-left flex items-center gap-2.5">
                                 <span class="w-8 h-8 rounded-lg bg-slate-500/15 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
                                     <i data-lucide="landmark" class="w-4 h-4"></i>
@@ -713,6 +898,15 @@
                                 oninput="updateLiveCashChange()"
                                 class="w-full h-11 px-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono font-bold text-base focus:outline-none focus:border-[#559938]"
                             >
+                        </div>
+
+                        <!-- Champs Crédit Consigne -->
+                        <div id="fields-credit-consigne" class="hidden p-3 rounded-xl bg-[#559938]/10 dark:bg-[#5B9A40]/15 border border-[#559938]/25 text-xs space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[#646E66] dark:text-[#98A09B]">Crédit Consigne utilisable :</span>
+                                <span id="credit-consigne-usable-val" class="font-mono font-bold text-[#559938] dark:text-[#86C36B]">0 Ar</span>
+                            </div>
+                            <p class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Si le crédit ne couvre pas tout le ticket, ajoutez-le puis complétez avec un autre moyen de paiement.</p>
                         </div>
 
                         <!-- Champs Mobile Money -->
@@ -776,7 +970,7 @@
                 </div>
             </div>
 
-            <!-- Pied Modale (Hauteur tactile 48px) -->
+            <!-- Pied Modale -->
             <div class="px-5 sm:px-6 py-3.5 sm:py-4 border-t border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between gap-3 shrink-0">
                 <button onclick="closeModal('modal-checkout')" class="touch-btn h-12 px-4 sm:px-5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-xs sm:text-sm font-semibold">Annuler</button>
                 <button onclick="finalizeSale(false)" class="touch-btn flex-1 sm:flex-initial h-12 px-5 sm:px-6 rounded-xl bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] dark:hover:bg-[#4E8636] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
@@ -804,7 +998,7 @@
 
                 <div class="flex justify-between text-[11px] text-slate-600">
                     <span class="font-bold">Ticket #<span id="rec-num">IF-1042</span></span>
-                    <span id="rec-date">07/12/2026</span>
+                    <span id="rec-date">08/12/2026</span>
                 </div>
 
                 <div class="bg-[#F7F8F5] border border-[#E5E7E1] p-2.5 rounded-lg space-y-1 text-[11px]">
@@ -871,11 +1065,7 @@
             <div class="px-5 sm:px-6 pt-2.5 border-b border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between shrink-0 gap-2">
                 <div class="flex items-center gap-1 sm:gap-2">
                     <button onclick="switchCenterTab('orders')" id="tab-btn-orders" class="px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B]">
-                        Commandes &amp; Livraisons
-                    </button>
-                    <button onclick="switchCenterTab('consignes')" id="tab-btn-consignes" class="px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5">
-                        <span>Consignes</span>
-                        <span id="consignes-tab-badge" class="px-1.5 py-0.5 rounded-full bg-[#E59E1B]/20 text-[#9E6A0C] dark:text-[#DF9A26] font-mono text-[10px] font-bold">2</span>
+                        Commandes &amp; Différés
                     </button>
                     <button onclick="switchCenterTab('zreport')" id="tab-btn-zreport" class="px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B]">
                         Z de Caisse
@@ -901,116 +1091,39 @@
                 <div id="history-orders-container" class="flex-1 min-h-0 overflow-y-auto pos-scroll space-y-3 pr-0.5"></div>
             </div>
 
-            <!-- Onglet Consignes & Retours -->
-            <div id="center-tab-consignes" class="hidden flex-1 min-h-0 overflow-y-auto pos-scroll p-4 sm:p-6 space-y-4">
-                <!-- Formulaire d'enregistrement d'un retour de consigne (multi-contenants) -->
-                <div class="p-4 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h4 class="font-bold text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5]">Enregistrer un retour de consigne</h4>
-                            <p class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Ajoutez un ou plusieurs contenants différents sur un même retour</p>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] font-mono text-[11px] font-bold">
-                            Total : <span id="consigne-preview-total">0 Ar</span>
-                        </span>
-                    </div>
-
-                    <!-- Ligne d'ajout d'un contenant au retour en cours -->
-                    <div class="p-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2.5">
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <div class="sm:col-span-6">
-                                <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Contenant</label>
-                                <select id="consigne-type-select" onchange="onConsigneTypeChange()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
-                                    <option value="Bouteille Lait Verre 1L|2000">Bouteille Lait Verre 1L (2 000 Ar)</option>
-                                    <option value="Bocal Miel / Confiture|1500">Bocal Miel / Confiture (1 500 Ar)</option>
-                                    <option value="Bidon Huile / Vrac 5L|5000">Bidon Huile / Vrac 5L (5 000 Ar)</option>
-                                    <option value="Caisse Maraîchère|8000">Caisse Maraîchère (8 000 Ar)</option>
-                                </select>
-                            </div>
-
-                            <div class="grid grid-cols-2 sm:col-span-6 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Qté</label>
-                                    <input type="number" inputmode="numeric" min="1" id="consigne-qty-input" value="1" oninput="updateConsignePreview()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono font-bold text-xs focus:outline-none focus:border-[#559938]">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Prix unit.</label>
-                                    <input type="number" inputmode="numeric" min="0" step="100" id="consigne-unit-input" value="2000" oninput="updateConsignePreview()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-xs focus:outline-none focus:border-[#559938]">
-                                </div>
-                            </div>
-                        </div>
-
-                        <button onclick="addContenantToDraft()" class="touch-btn w-full h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] hover:border-[#559938] border border-[#E5E7E1] dark:border-[#2D3137] text-[#1B211C] dark:text-[#E5E7E5] font-bold text-xs flex items-center justify-center gap-1.5">
-                            <i data-lucide="plus-circle" class="w-4 h-4 text-[#559938] dark:text-[#86C36B]"></i>
-                            <span>Ajouter ce contenant au retour</span>
-                        </button>
-                    </div>
-
-                    <!-- Liste des contenants ajoutés au retour en cours -->
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B]">
-                            <span>Contenants du retour en cours</span>
-                            <span id="consigne-draft-count" class="font-mono">0 ligne</span>
-                        </div>
-                        <div id="consigne-draft-items" class="space-y-1.5 max-h-40 overflow-y-auto pos-scroll"></div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-[#E5E7E1] dark:border-[#2D3137]">
-                        <div>
-                            <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Client / Téléphone (optionnel)</label>
-                            <input type="text" id="consigne-client-input" placeholder="Ex: Fanja • 034 08 112 34" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Restitution / Traitement</label>
-                            <select id="consigne-payout-select" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-medium text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
-                                <option value="Déduction sur ticket">Déduction sur ticket</option>
-                                <option value="Cash">Cash (Espèces)</option>
-                                <option value="MVola">MVola</option>
-                                <option value="Orange Money">Orange Money</option>
-                                <option value="Airtel Money">Airtel Money</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <label class="inline-flex items-center gap-2 text-xs font-medium text-[#646E66] dark:text-[#98A09B] cursor-pointer">
-                            <input type="checkbox" id="consigne-apply-discount" class="w-4 h-4 rounded accent-[#559938]">
-                            <span>Déduire du ticket en cours</span>
-                        </label>
-                        <button onclick="recordConsigneReturn()" class="touch-btn h-10 px-4 rounded-xl bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] text-white font-bold text-xs flex items-center gap-1.5 shrink-0">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                            <span>Valider le retour</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Liste des retours de consignes enregistrés -->
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">Retours enregistrés (<span id="consignes-list-count">0</span>)</h4>
-                        <span class="text-[11px] font-mono font-bold text-[#9E6A0C] dark:text-[#DF9A26]">
-                            Cumul : <span id="consignes-cumul-amount">0 Ar</span>
-                        </span>
-                    </div>
-                    <div id="consignes-history-list" class="space-y-2.5"></div>
-                </div>
-            </div>
-
             <!-- Onglet Z de Caisse -->
-            <div id="center-tab-zreport" class="hidden flex-1 min-h-0 overflow-y-auto pos-scroll p-5 sm:p-6 space-y-5">
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-4 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137]">
-                        <span class="text-xs text-[#646E66] dark:text-[#98A09B]">Chiffre d'affaires encaissé</span>
-                        <div id="z-total-revenue" class="font-extrabold text-lg text-[#559938] dark:text-[#86C36B] mt-1">0 Ar</div>
+            <div id="center-tab-zreport" class="hidden flex-1 min-h-0 overflow-y-auto pos-scroll p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-[#646E66] dark:text-[#98A09B]">Édité à <strong id="z-edited-time" class="font-mono text-[#1B211C] dark:text-[#E5E7E5]">--:--</strong></span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="copyZReport()" class="touch-btn h-9 px-3 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] font-semibold text-xs flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copier le Z</span>
+                        </button>
+                        <button onclick="printZReport()" class="touch-btn h-9 px-3 rounded-xl bg-[#559938] dark:bg-[#5B9A40] text-white font-bold text-xs flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Imprimer</span>
+                        </button>
                     </div>
-                    <div class="p-4 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137]">
-                        <span class="text-xs text-[#646E66] dark:text-[#98A09B]">Commandes validées</span>
-                        <div id="z-total-orders" class="font-extrabold text-lg mt-1">0</div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137]">
+                        <span class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Encaissé ce jour</span>
+                        <div id="z-total-revenue" class="font-extrabold text-base sm:text-lg text-[#559938] dark:text-[#86C36B] mt-1">0 Ar</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#E59E1B]/10 border border-[#E59E1B]/30">
+                        <span class="text-[11px] text-[#9E6A0C] dark:text-[#DF9A26]">Différés / Créances</span>
+                        <div id="z-pending-revenue" class="font-extrabold text-base sm:text-lg text-[#9E6A0C] dark:text-[#DF9A26] mt-1">0 Ar</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137]">
+                        <span class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Commandes</span>
+                        <div id="z-total-orders" class="font-extrabold text-base sm:text-lg mt-1">0</div>
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <h4 class="text-xs font-semibold text-[#646E66] dark:text-[#98A09B]">Ventilation par canal de paiement</h4>
+                    <h4 class="text-xs font-semibold text-[#646E66] dark:text-[#98A09B]">Ventilation des encaissements perçus</h4>
                     <div id="z-channels-breakdown" class="space-y-2"></div>
                 </div>
 
@@ -1022,7 +1135,7 @@
         </div>
     </div>
 
-    <!-- ==================== 6. MODALES SECONDAIRES (NOUVEL ARTICLE & TICKETS EN ATTENTE) ==================== -->
+    <!-- ==================== 6. MODALES SECONDAIRES (NOUVEL ARTICLE, TICKETS EN ATTENTE, QUANTITÉ RAPIDE) ==================== -->
     <div id="modal-add-product" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white dark:bg-[#1C1E21] border-t sm:border border-[#E5E7E1] dark:border-[#2D3137] w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -1078,7 +1191,7 @@
         </div>
     </div>
 
-    <!-- MODALE SAISIE DIRECTE DE QUANTITÉ (RACCORDÉ SUR LE CHIFFRE DU TICKET) -->
+    <!-- MODALE SAISIE DIRECTE DE QUANTITÉ -->
     <div id="modal-quick-qty" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white dark:bg-[#1C1E21] border-t sm:border border-[#E5E7E1] dark:border-[#2D3137] w-full max-w-xs rounded-t-3xl sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between gap-2">
@@ -1110,7 +1223,7 @@
         </div>
     </div>
 
-    <!-- TOAST DE NOTIFICATION DISCRET (AU-DESSUS DE LA BARRE FLOTTANTE SUR MOBILE) -->
+    <!-- TOAST DE NOTIFICATION DISCRET -->
     <div id="toast-box" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-max max-w-[92vw]"></div>
 
     <!-- ==================== 7. JAVASCRIPT & LOGIQUE COMPLÈTE ==================== -->
@@ -1250,7 +1363,6 @@
             }
         ];
 
-        // Génération d'un catalogue réaliste de 108 produits pour tester la pagination à grande échelle
         const EXTRA_TEMPLATES = [
             { base: 'Tomates Cœur de Bœuf', cat: 'Primeur', desc: 'Lot fraîcheur récolté ce matin', price: 6500, stock: 28, img: 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=600&q=80' },
             { base: 'Carottes Sable Bio 1kg', cat: 'Primeur', desc: 'Douces et croquantes, zéro traitement', price: 4800, stock: 5, img: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=600&q=80' },
@@ -1291,24 +1403,34 @@
             return `${d}/${m}/${y}`;
         }
 
+        function formatShortCalendarLabel(isoDate) {
+            if (!isoDate) return 'Date';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+        }
+
         // --- ÉTAT GLOBAL ---
-        const STORAGE_KEY = 'ilay_fody_pos_static_v1';
+        const STORAGE_KEY = 'ilay_fody_pos_static_v2';
         let quickQtyTargetProductId = null;
+        let calendarCursorDate = new Date();
 
         const DEFAULT_CUSTOMERS = [
-            { id: 'C-101', name: 'Rasoa Hanitra', phone: '034 12 889 10', address: 'Ivandry', fee: 3000, hasAccount: true },
-            { id: 'C-102', name: 'Andry Rakoto', phone: '032 55 102 44', address: 'Analakely', fee: 3000, hasAccount: true },
-            { id: 'C-103', name: 'Mialy Rabe', phone: '033 77 410 99', address: 'Ambatobe', fee: 5000, hasAccount: true },
-            { id: 'C-104', name: 'Fanja Randria', phone: '034 08 112 34', address: 'Ankorondrano', fee: 3000, hasAccount: true },
-            { id: 'C-105', name: 'Toky Ramanantsoa', phone: '032 19 604 12', address: 'Mahamasina', fee: 3000, hasAccount: true },
-            { id: 'C-106', name: 'Noro Razafindrabe', phone: '033 44 221 80', address: 'Ivandry', fee: 3000, hasAccount: false }
+            { id: 'C-101', name: 'Rasoa Hanitra', phone: '034 12 889 10', address: 'Ivandry', fee: 3000, hasAccount: true, creditBalance: 7500 },
+            { id: 'C-102', name: 'Andry Rakoto', phone: '032 55 102 44', address: 'Analakely', fee: 3000, hasAccount: true, creditBalance: 3000 },
+            { id: 'C-103', name: 'Mialy Rabe', phone: '033 77 410 99', address: 'Ambatobe', fee: 5000, hasAccount: true, creditBalance: 0 },
+            { id: 'C-104', name: 'Fanja Randria', phone: '034 08 112 34', address: 'Ankorondrano', fee: 3000, hasAccount: true, creditBalance: 2000 },
+            { id: 'C-105', name: 'Toky Ramanantsoa', phone: '032 19 604 12', address: 'Mahamasina', fee: 3000, hasAccount: true, creditBalance: 0 },
+            { id: 'C-106', name: 'Noro Razafindrabe', phone: '033 44 221 80', address: 'Ivandry', fee: 3000, hasAccount: false, creditBalance: 0 }
         ];
 
         function createInitialState() {
             return {
                 products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
                 customers: JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS)),
+                leftView: 'catalog',
                 selectedCategory: 'all',
+                stockFilter: 'all',
                 selectedProductId: 2,
                 searchQuery: '',
                 currentPage: 1,
@@ -1373,8 +1495,8 @@
                         phone: '033 77 410 99',
                         address: 'Ambatobe',
                         total: 52000,
-                        status: 'Paiement à la livraison',
-                        payments: [{ method: 'Paiement à la livraison', amount: 52000, detail: 'À encaisser par le livreur', status: 'En attente' }]
+                        status: 'Paiement différé',
+                        payments: [{ method: 'Paiement différé', amount: 52000, detail: 'À régler ultérieurement', status: 'En attente' }]
                     }
                 ],
                 consigneReturns: [
@@ -1387,8 +1509,8 @@
                             { containerType: 'Bocal Miel / Confiture', qty: 1, unitPrice: 1500 }
                         ],
                         total: 7500,
-                        customer: 'Solo Randria • 034 01 456 78',
-                        payoutMethod: 'Déduction sur ticket'
+                        customer: 'Rasoa Hanitra',
+                        payoutMethod: 'Crédit Consigne Client'
                     },
                     {
                         id: 'CG-202',
@@ -1398,8 +1520,8 @@
                             { containerType: 'Bocal Miel / Confiture', qty: 2, unitPrice: 1500 }
                         ],
                         total: 3000,
-                        customer: 'Client comptoir',
-                        payoutMethod: 'Cash'
+                        customer: 'Andry Rakoto',
+                        payoutMethod: 'Crédit Consigne Client'
                     }
                 ],
                 consigneDraftItems: [],
@@ -1429,7 +1551,9 @@
                 const snapshot = {
                     products: state.products,
                     customers: state.customers,
+                    leftView: state.leftView,
                     selectedCategory: state.selectedCategory,
+                    stockFilter: state.stockFilter,
                     selectedProductId: state.selectedProductId,
                     currentPage: state.currentPage,
                     pageSize: state.pageSize,
@@ -1453,7 +1577,7 @@
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
             } catch (err) {
-                // Ignore les erreurs de quota localStorage en navigation privée
+                // Ignore en navigation privée
             }
         }
 
@@ -1464,14 +1588,13 @@
             } catch (err) {}
             state = createInitialState();
             document.getElementById('order-id-pill').textContent = `#IF-${state.orderNumber}`;
-            document.getElementById('order-date-input').value = state.scheduledDate;
             document.getElementById('page-size-select').value = String(state.pageSize);
             document.getElementById('order-note-inline').value = '';
             document.getElementById('deliv-client-input').value = '';
             document.getElementById('deliv-phone-input').value = '';
             document.getElementById('deliv-address-input').value = '';
             document.getElementById('deliv-fee-select').value = String(state.deliveryFee);
-            renderCustomerDirectory();
+            switchLeftView('catalog');
             setFulfillmentMode(state.fulfillmentMode);
             updateSchedulePills();
             renderCategories();
@@ -1487,9 +1610,62 @@
             state.customers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
         }
 
-        // --- SÉLECTION SEMI-AUTOMATIQUE DES CLIENTS ---
-        function renderCustomerDirectory() {
-            // Liste gérée directement par la liste déroulante personnalisée sans datalist natif du navigateur
+        // --- BASCULE SECTION GAUCHE : CATALOGUE VS RETOURS DE CONSIGNES ---
+        function switchLeftView(view) {
+            state.leftView = view;
+            const isConsignes = view === 'consignes';
+            document.getElementById('view-catalog').classList.toggle('hidden', isConsignes);
+            document.getElementById('view-consignes').classList.toggle('hidden', !isConsignes);
+
+            const headerBtn = document.getElementById('btn-header-consignes');
+            if (headerBtn) {
+                headerBtn.classList.toggle('ring-2', isConsignes);
+                headerBtn.classList.toggle('ring-[#E59E1B]', isConsignes);
+            }
+
+            const segLeftLabel = document.getElementById('seg-tab-left-label');
+            if (segLeftLabel) {
+                segLeftLabel.textContent = isConsignes ? 'Consignes' : 'Catalogue';
+            }
+
+            if (isConsignes) {
+                setMobileCartDrawer(false);
+                renderConsigneClientSelect();
+                renderConsigneDraft();
+                updateConsignePreview();
+                renderConsignesList();
+            }
+            persistState();
+            lucide.createIcons();
+        }
+
+        function toggleConsignesSection() {
+            switchLeftView(state.leftView === 'consignes' ? 'catalog' : 'consignes');
+        }
+
+        // --- SÉLECTION SEMI-AUTOMATIQUE DES CLIENTS & CRÉDIT CONSIGNE ---
+        function getSelectedCustomerObj() {
+            if (state.customerId) {
+                const byId = state.customers.find(c => c.id === state.customerId);
+                if (byId) return byId;
+            }
+            const name = (state.customerName || '').trim().toLowerCase();
+            if (!name) return null;
+            return state.customers.find(c => c.name.toLowerCase() === name) || null;
+        }
+
+        function updateClientCreditBanner() {
+            const banner = document.getElementById('client-credit-banner');
+            const amtEl = document.getElementById('client-credit-banner-amount');
+            if (!banner || !amtEl) return;
+            const cust = getSelectedCustomerObj();
+            const credit = cust ? (cust.creditBalance || 0) : 0;
+            if (credit > 0) {
+                banner.classList.remove('hidden');
+                amtEl.textContent = formatPrice(credit);
+            } else {
+                banner.classList.add('hidden');
+            }
         }
 
         function renderCustomerSuggestions(filterText = '') {
@@ -1515,7 +1691,10 @@
                         </div>
                         <div class="text-[10px] font-mono text-[#646E66] dark:text-[#98A09B] truncate">${c.phone || ''}${c.address ? ' • ' + c.address : ''}</div>
                     </div>
-                    <i data-lucide="check" class="w-3.5 h-3.5 text-[#559938] dark:text-[#86C36B] shrink-0"></i>
+                    <div class="text-right shrink-0 flex items-center gap-1.5">
+                        ${(c.creditBalance || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#559938]/15 text-[#559938] dark:text-[#86C36B] font-mono text-[10px] font-bold">Crédit ${formatPrice(c.creditBalance)}</span>` : ''}
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-[#559938] dark:text-[#86C36B]"></i>
+                    </div>
                 </button>
             `).join('');
 
@@ -1537,6 +1716,7 @@
         }
 
         function openCustomerSuggestions() {
+            closeCustomCalendar();
             const input = document.getElementById('deliv-client-input');
             const dropdown = document.getElementById('customer-suggestions-dropdown');
             if (!dropdown) return;
@@ -1544,7 +1724,8 @@
             dropdown.classList.remove('hidden');
         }
 
-        function toggleCustomerSuggestions() {
+        function toggleCustomerSuggestions(event) {
+            if (event) event.stopPropagation();
             const dropdown = document.getElementById('customer-suggestions-dropdown');
             if (!dropdown) return;
             const isHidden = dropdown.classList.contains('hidden');
@@ -1563,6 +1744,7 @@
             if (exact) {
                 applyCustomerFields(exact, false);
             } else {
+                updateClientCreditBanner();
                 persistState();
             }
             renderCustomerSuggestions(val);
@@ -1592,6 +1774,7 @@
             document.getElementById('deliv-address-input').value = state.deliveryAddress;
             document.getElementById('deliv-fee-select').value = String(state.deliveryFee);
 
+            updateClientCreditBanner();
             persistState();
             renderCart();
             if (notify) {
@@ -1620,16 +1803,99 @@
                     phone,
                     address,
                     fee,
-                    hasAccount: false
+                    hasAccount: false,
+                    creditBalance: 0
                 };
                 state.customers.unshift(newCust);
                 state.customerId = newCust.id;
             }
 
-            renderCustomerDirectory();
+            updateClientCreditBanner();
             document.getElementById('customer-suggestions-dropdown')?.classList.add('hidden');
             persistState();
             showToast(`Client « ${name} » enregistré pour la suite`);
+        }
+
+        // --- CALENDRIER POP-UP PERSONNALISÉ ---
+        function toggleCustomCalendar(event) {
+            if (event) event.stopPropagation();
+            const pop = document.getElementById('custom-calendar-popover');
+            if (!pop) return;
+            const willOpen = pop.classList.contains('hidden');
+            closeAllCartMenus();
+            if (willOpen) {
+                const parts = (state.scheduledDate || getFrenchDate(0)).split('-').map(Number);
+                calendarCursorDate = new Date(parts[0], parts[1] - 1, 1);
+                renderCustomCalendar();
+                pop.classList.remove('hidden');
+            } else {
+                pop.classList.add('hidden');
+            }
+        }
+
+        function closeCustomCalendar() {
+            const pop = document.getElementById('custom-calendar-popover');
+            if (pop) pop.classList.add('hidden');
+        }
+
+        function shiftCalendarMonth(delta) {
+            calendarCursorDate = new Date(calendarCursorDate.getFullYear(), calendarCursorDate.getMonth() + delta, 1);
+            renderCustomCalendar();
+        }
+
+        function renderCustomCalendar() {
+            const year = calendarCursorDate.getFullYear();
+            const month = calendarCursorDate.getMonth();
+
+            document.getElementById('calendar-month-title').textContent =
+                calendarCursorDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1);
+            const startOffset = (firstDay.getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const selectedIso = state.scheduledDate || getFrenchDate(0);
+            const todayIso = getFrenchDate(0);
+            const grid = document.getElementById('calendar-days-grid');
+
+            let cells = '';
+            for (let i = 0; i < startOffset; i++) {
+                cells += `<span class="h-8"></span>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const mm = String(month + 1).padStart(2, '0');
+                const dd = String(day).padStart(2, '0');
+                const iso = `${year}-${mm}-${dd}`;
+                const isSelected = iso === selectedIso;
+                const isToday = iso === todayIso;
+
+                cells += `
+                    <button
+                        type="button"
+                        onclick="pickCustomCalendarDate('${iso}')"
+                        class="h-8 rounded-lg text-xs font-mono font-semibold flex items-center justify-center transition ${
+                            isSelected
+                                ? 'bg-[#559938] dark:bg-[#5B9A40] text-white font-bold shadow-xs'
+                                : isToday
+                                    ? 'bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] ring-1 ring-[#559938]'
+                                    : 'hover:bg-[#F7F8F5] dark:hover:bg-[#23262A]'
+                        }"
+                    >
+                        ${day}
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = cells;
+            lucide.createIcons({ nodes: [grid] });
+        }
+
+        function pickCustomCalendarDate(iso) {
+            state.scheduledDate = iso;
+            persistState();
+            updateSchedulePills();
+            closeCustomCalendar();
         }
 
         // --- GESTION TIROIR / FEUILLE COMMANDE MOBILE & iPAD PORTRAIT ---
@@ -1715,6 +1981,7 @@
                 boxDelivery.classList.remove('hidden');
                 if (mobileModePill) mobileModePill.textContent = 'À livrer';
             }
+            persistState();
             renderCart();
         }
 
@@ -1727,30 +1994,65 @@
         function setScheduleQuick(preset) {
             const iso = preset === 'today' ? getFrenchDate(0) : getFrenchDate(1);
             state.scheduledDate = iso;
-            document.getElementById('order-date-input').value = iso;
-            updateSchedulePills();
-        }
-
-        function onCustomDateChange(val) {
-            if (!val) return;
-            state.scheduledDate = val;
+            persistState();
             updateSchedulePills();
         }
 
         function updateSchedulePills() {
             const btnToday = document.getElementById('sched-today');
             const btnTomorrow = document.getElementById('sched-tomorrow');
+            const btnCustom = document.getElementById('btn-custom-calendar');
+            const customLabel = document.getElementById('custom-date-label');
+
+            const isToday = state.scheduledDate === getFrenchDate(0);
+            const isTomorrow = state.scheduledDate === getFrenchDate(1);
+            const isCustom = !isToday && !isTomorrow;
+
             const activeCls = 'touch-btn h-9 px-2 rounded-lg text-[11px] font-semibold bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] border border-[#559938]/30';
             const inactiveCls = 'touch-btn h-9 px-2 rounded-lg text-[11px] font-medium bg-white dark:bg-[#1C1E21] text-[#646E66] dark:text-[#98A09B] border border-[#E5E7E1] dark:border-[#2D3137]';
 
-            btnToday.className = state.scheduledDate === getFrenchDate(0) ? activeCls : inactiveCls;
-            btnTomorrow.className = state.scheduledDate === getFrenchDate(1) ? activeCls : inactiveCls;
+            btnToday.className = isToday ? activeCls : inactiveCls;
+            btnTomorrow.className = isTomorrow ? activeCls : inactiveCls;
+            btnCustom.className = isCustom
+                ? 'touch-btn h-9 px-2 rounded-lg bg-[#559938]/12 dark:bg-[#5B9A40]/20 border border-[#559938]/30 text-[11px] font-mono font-bold text-[#559938] dark:text-[#86C36B] flex items-center justify-center gap-1.5 truncate'
+                : 'touch-btn h-9 px-2 rounded-lg bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] hover:border-[#559938] text-[11px] font-mono font-semibold text-[#1B211C] dark:text-[#E5E7E5] flex items-center justify-center gap-1.5 truncate';
+
+            if (customLabel) {
+                customLabel.textContent = formatShortCalendarLabel(state.scheduledDate);
+            }
         }
 
         function setDeliveryFee(feeMGA) {
             state.deliveryFee = feeMGA;
             persistState();
             renderCart();
+        }
+
+        // --- FILTRES STOCK FAIBLE / EN RUPTURE ---
+        function toggleStockFilter(filterKey) {
+            state.stockFilter = state.stockFilter === filterKey ? 'all' : filterKey;
+            state.currentPage = 1;
+            persistState();
+            renderProducts();
+        }
+
+        function updateStockFilterPills() {
+            const lowCount = state.products.filter(p => p.stock > 0 && p.stock <= 6).length;
+            const outCount = state.products.filter(p => p.stock <= 0).length;
+
+            document.getElementById('count-stock-low').textContent = lowCount;
+            document.getElementById('count-stock-out').textContent = outCount;
+
+            const lowBtn = document.getElementById('filter-stock-low');
+            const outBtn = document.getElementById('filter-stock-out');
+
+            lowBtn.className = state.stockFilter === 'low'
+                ? 'touch-btn h-8 px-2.5 rounded-full border border-[#E59E1B] bg-[#E59E1B]/15 text-[11px] font-bold text-[#9E6A0C] dark:text-[#DF9A26] flex items-center gap-1.5'
+                : 'touch-btn h-8 px-2.5 rounded-full border border-[#E5E7E1] dark:border-[#2D3137] bg-[#F7F8F5] dark:bg-[#23262A] text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5';
+
+            outBtn.className = state.stockFilter === 'out'
+                ? 'touch-btn h-8 px-2.5 rounded-full border border-[#D4382C] bg-[#D4382C]/15 text-[11px] font-bold text-[#D4382C] flex items-center gap-1.5'
+                : 'touch-btn h-8 px-2.5 rounded-full border border-[#E5E7E1] dark:border-[#2D3137] bg-[#F7F8F5] dark:bg-[#23262A] text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5';
         }
 
         // --- RENDU CATÉGORIES & PRODUITS ---
@@ -1797,20 +2099,16 @@
             state.searchQuery = query.trim().toLowerCase();
             state.currentPage = 1;
             const hasQuery = state.searchQuery.length > 0;
-            ['desktop', 'mobile'].forEach(scope => {
-                const input = document.getElementById(`search-input-${scope}`);
-                const clearBtn = document.getElementById(`clear-search-btn-${scope}`);
-                if (input && input.value !== query) input.value = query;
-                if (clearBtn) clearBtn.classList.toggle('hidden', !hasQuery);
-            });
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (input && input.value !== query) input.value = query;
+            if (clearBtn) clearBtn.classList.toggle('hidden', !hasQuery);
             renderProducts();
         }
 
         function clearSearch() {
-            ['desktop', 'mobile'].forEach(scope => {
-                const input = document.getElementById(`search-input-${scope}`);
-                if (input) input.value = '';
-            });
+            const input = document.getElementById('search-input');
+            if (input) input.value = '';
             handleSearch('');
         }
 
@@ -1892,6 +2190,8 @@
         }
 
         function renderProducts() {
+            updateStockFilterPills();
+
             const grid = document.getElementById('products-grid');
             const emptyState = document.getElementById('empty-products-state');
             const paginationBar = document.getElementById('pagination-bar');
@@ -1905,8 +2205,13 @@
                 const matchCat = state.selectedCategory === 'all' || p.category === state.selectedCategory;
                 const matchSearch = !state.searchQuery || 
                     p.name.toLowerCase().includes(state.searchQuery) || 
-                    p.desc.toLowerCase().includes(state.searchQuery);
-                return matchCat && matchSearch;
+                    p.desc.toLowerCase().includes(state.searchQuery) ||
+                    p.category.toLowerCase().includes(state.searchQuery);
+                const matchStock =
+                    state.stockFilter === 'all' ||
+                    (state.stockFilter === 'low' && p.stock > 0 && p.stock <= 6) ||
+                    (state.stockFilter === 'out' && p.stock <= 0);
+                return matchCat && matchSearch && matchStock;
             });
 
             const totalItems = filtered.length;
@@ -2014,7 +2319,6 @@
             renderProducts();
             renderCart();
 
-            // Sur Mobile & iPad Portrait (< 1024px), confirme discrètement l'ajout
             if (window.innerWidth < 1024 && !state.mobileCartOpen && prod) {
                 showToast(`+1 ${prod.name}`);
             }
@@ -2104,7 +2408,7 @@
                                 <div class="font-bold text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5] mt-0.5">${formatPrice(lineTotal)}</div>
                             </div>
 
-                            <!-- Boutons tactiles 44x44px -->
+                            <!-- Boutons tactiles 44x44px + saisie directe -->
                             <div class="flex items-center gap-1 shrink-0">
                                 <button onclick="changeCartQty(${item.id}, -1)" class="touch-btn w-11 h-11 rounded-xl bg-white dark:bg-[#1C1E21] hover:border-[#559938] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-center">
                                     <i data-lucide="${item.qty === 1 ? 'trash-2' : 'minus'}" class="w-4 h-4 ${item.qty === 1 ? 'text-[#D4382C]' : ''}"></i>
@@ -2146,7 +2450,6 @@
             document.getElementById('pay-btn-amount').textContent = formatPrice(totals.total);
             document.getElementById('pay-button').disabled = state.cart.length === 0;
 
-            // Synchronisation barre flottante inférieure & onglet segmenté (< 1024px)
             const segCount = document.getElementById('seg-tab-count');
             const mBarCount = document.getElementById('mobile-bar-items-count');
             const mBarTotal = document.getElementById('mobile-bar-total');
@@ -2199,6 +2502,7 @@
 
         function setDiscount(percent) {
             state.discountPercent = percent;
+            persistState();
             renderCart();
             showToast(percent > 0 ? `Remise -${percent}% appliquée` : 'Remise retirée');
         }
@@ -2210,6 +2514,7 @@
             state.orderNote = '';
             document.getElementById('order-note-inline').value = '';
             closeAllCartMenus();
+            persistState();
             renderProducts();
             renderCart();
             showToast('Panier vidé');
@@ -2226,6 +2531,7 @@
                 discountPercent: state.discountPercent,
                 fulfillmentMode: state.fulfillmentMode,
                 scheduledDate: state.scheduledDate,
+                customerId: state.customerId,
                 customerName: state.customerName,
                 customerPhone: state.customerPhone
             });
@@ -2280,10 +2586,12 @@
             });
             state.discountPercent = resumed.discountPercent;
             setFulfillmentMode(resumed.fulfillmentMode);
+            state.customerId = resumed.customerId || null;
             state.customerName = resumed.customerName || '';
             state.customerPhone = resumed.customerPhone || '';
             document.getElementById('deliv-client-input').value = state.customerName;
             document.getElementById('deliv-phone-input').value = state.customerPhone;
+            updateClientCreditBanner();
             updateHeldBadges();
             closeModal('modal-held');
             persistState();
@@ -2291,19 +2599,31 @@
             renderCart();
         }
 
-        // --- MODALE MULTI-PAIEMENTS ---
+        // --- MODALE MULTI-PAIEMENTS (AVEC CRÉDIT CONSIGNE) ---
+        function getUsableCreditConsigneMGA() {
+            const cust = getSelectedCustomerObj();
+            const totalCredit = cust ? (cust.creditBalance || 0) : 0;
+            const alreadyAllocated = state.addedPayments
+                .filter(p => p.method === 'Crédit Consigne')
+                .reduce((s, p) => s + p.amount, 0);
+            return Math.max(0, totalCredit - alreadyAllocated);
+        }
+
         function openCheckoutModal() {
             state.addedPayments = [];
             document.getElementById('checkout-order-id').textContent = `IF-${state.orderNumber}`;
 
             const badge = document.getElementById('checkout-fulfillment-badge');
-            const codBox = document.getElementById('cod-option-box');
+            const defTitle = document.getElementById('deferred-box-title');
+            const defSub = document.getElementById('deferred-box-sub');
             if (state.fulfillmentMode === 'delivery') {
                 badge.textContent = 'À livrer';
-                codBox.classList.remove('hidden');
+                defTitle.textContent = 'Paiement différé / À la livraison';
+                defSub.textContent = 'Règlement remis au livreur ou ultérieurement';
             } else {
                 badge.textContent = 'À récupérer';
-                codBox.classList.add('hidden');
+                defTitle.textContent = 'Paiement différé';
+                defSub.textContent = 'Règlement ultérieur (hors caisse du jour)';
             }
 
             document.getElementById('checkout-schedule-text').textContent = `${formatFrenchDate(state.scheduledDate)} • ${state.timeSlot}`;
@@ -2313,6 +2633,18 @@
             if (state.customerPhone) clientParts.push(state.customerPhone);
             if (state.fulfillmentMode === 'delivery' && state.deliveryAddress) clientParts.push(state.deliveryAddress);
             document.getElementById('checkout-customer-summary').textContent = clientParts.length > 0 ? clientParts.join(' • ') : 'Client comptoir';
+
+            const usableCredit = getUsableCreditConsigneMGA();
+            const creditRow = document.getElementById('checkout-credit-avail-row');
+            const creditSub = document.getElementById('pm-credit-sub');
+            if (usableCredit > 0) {
+                creditRow.classList.remove('hidden');
+                document.getElementById('checkout-credit-avail-val').textContent = formatPrice(usableCredit);
+                if (creditSub) creditSub.textContent = formatPrice(usableCredit);
+            } else {
+                creditRow.classList.add('hidden');
+                if (creditSub) creditSub.textContent = '0 Ar dispo';
+            }
 
             document.getElementById('mm-phone-input').value = state.customerPhone || '';
             document.getElementById('mm-ref-input').value = '';
@@ -2343,12 +2675,24 @@
             const isMM = ['MVola', 'Orange Money', 'Airtel Money'].includes(method);
             document.getElementById('fields-mobile-money').classList.toggle('hidden', !isMM);
             document.getElementById('fields-cash').classList.toggle('hidden', method !== 'Cash');
+            document.getElementById('fields-credit-consigne').classList.toggle('hidden', method !== 'Crédit Consigne');
             document.getElementById('fields-bank').classList.toggle('hidden', method !== 'Virement bancaire');
             document.getElementById('fields-card').classList.toggle('hidden', method !== 'Carte Bancaire');
 
             if (method === 'Cash') {
                 renderQuickCashBills();
                 updateLiveCashChange();
+            } else if (method === 'Crédit Consigne') {
+                const usableMGA = getUsableCreditConsigneMGA();
+                document.getElementById('credit-consigne-usable-val').textContent = formatPrice(usableMGA);
+                const totals = getOrderTotals();
+                const alreadyPaidMGA = state.addedPayments.reduce((s, p) => s + p.amount, 0);
+                const remainingMGA = Math.max(0, totals.total - alreadyPaidMGA);
+                const autoUseMGA = Math.min(usableMGA, remainingMGA);
+                const rate = CURRENCIES[state.currency].rate;
+                document.getElementById('pm-amount-input').value = state.currency === 'MGA'
+                    ? Math.round(autoUseMGA)
+                    : Number((autoUseMGA * rate).toFixed(2));
             }
         }
 
@@ -2378,7 +2722,10 @@
         function fillRemainingAmount() {
             const totals = getOrderTotals();
             const alreadyPaidMGA = state.addedPayments.reduce((s, p) => s + p.amount, 0);
-            const remainingMGA = Math.max(0, totals.total - alreadyPaidMGA);
+            let remainingMGA = Math.max(0, totals.total - alreadyPaidMGA);
+            if (state.activePayMethod === 'Crédit Consigne') {
+                remainingMGA = Math.min(remainingMGA, getUsableCreditConsigneMGA());
+            }
             const rate = CURRENCIES[state.currency].rate;
             const displayVal = state.currency === 'MGA'
                 ? Math.round(remainingMGA)
@@ -2407,6 +2754,16 @@
             const amountMGA = inputVal / CURRENCIES[state.currency].rate;
             const method = state.activePayMethod;
 
+            if (method === 'Crédit Consigne') {
+                const usable = getUsableCreditConsigneMGA();
+                if (usable <= 0) {
+                    return showToast('Ce client ne dispose pas de Crédit Consigne');
+                }
+                if (amountMGA > usable + 1) {
+                    return showToast(`Crédit Consigne maximum : ${formatPrice(usable)}`);
+                }
+            }
+
             let detail = '';
             let phone = '';
             let ref = '';
@@ -2415,6 +2772,8 @@
                 phone = document.getElementById('mm-phone-input').value.trim();
                 ref = document.getElementById('mm-ref-input').value.trim();
                 detail = [phone, ref ? `Réf: ${ref}` : ''].filter(Boolean).join(' • ');
+            } else if (method === 'Crédit Consigne') {
+                detail = 'Avoir consignes client';
             } else if (method === 'Virement bancaire') {
                 const bank = document.getElementById('bank-name-select').value;
                 ref = document.getElementById('bank-ref-input').value.trim();
@@ -2431,6 +2790,12 @@
             document.getElementById('bank-ref-input').value = '';
             document.getElementById('card-auth-input').value = '';
 
+            if (method === 'Crédit Consigne') {
+                const remCredit = getUsableCreditConsigneMGA();
+                document.getElementById('credit-consigne-usable-val').textContent = formatPrice(remCredit);
+                document.getElementById('checkout-credit-avail-val').textContent = formatPrice(remCredit);
+            }
+
             updateCheckoutBalances();
             fillRemainingAmount();
             showToast(`Règlement ${method} ajouté`);
@@ -2438,6 +2803,9 @@
 
         function removePaymentLine(index) {
             state.addedPayments.splice(index, 1);
+            const remCredit = getUsableCreditConsigneMGA();
+            document.getElementById('credit-consigne-usable-val').textContent = formatPrice(remCredit);
+            document.getElementById('checkout-credit-avail-val').textContent = formatPrice(remCredit);
             updateCheckoutBalances();
             fillRemainingAmount();
         }
@@ -2491,12 +2859,15 @@
         }
 
         // --- VALIDATION FINALE & TICKET THERMIQUE ---
-        function finalizeSale(isCashOnDelivery = false) {
+        function finalizeSale(isDeferred = false) {
             const totals = getOrderTotals();
 
-            if (!isCashOnDelivery && state.addedPayments.length === 0) {
+            if (!isDeferred && state.addedPayments.length === 0) {
                 const inputVal = parseFloat(document.getElementById('pm-amount-input').value);
                 if (!isNaN(inputVal) && inputVal > 0) {
+                    if (state.activePayMethod === 'Crédit Consigne' && (inputVal / CURRENCIES[state.currency].rate) > getUsableCreditConsigneMGA() + 1) {
+                        return showToast('Crédit Consigne insuffisant pour couvrir tout le ticket');
+                    }
                     addPaymentLine();
                 } else {
                     return showToast('Veuillez renseigner un montant');
@@ -2504,17 +2875,28 @@
             }
 
             let finalPayments = JSON.parse(JSON.stringify(state.addedPayments));
-            if (isCashOnDelivery) {
+            if (isDeferred) {
                 finalPayments.push({
-                    method: 'Paiement à la livraison',
+                    method: state.fulfillmentMode === 'delivery' ? 'Paiement à la livraison' : 'Paiement différé',
                     amount: totals.total,
-                    detail: 'À encaisser par le livreur',
+                    detail: 'À encaisser ultérieurement',
                     status: 'En attente'
                 });
             }
 
+            // Déduire le Crédit Consigne utilisé du solde client
+            const creditUsed = finalPayments
+                .filter(p => p.method === 'Crédit Consigne')
+                .reduce((s, p) => s + p.amount, 0);
+            if (creditUsed > 0) {
+                const cust = getSelectedCustomerObj();
+                if (cust) {
+                    cust.creditBalance = Math.max(0, (cust.creditBalance || 0) - creditUsed);
+                }
+            }
+
             const paidSumMGA = finalPayments.reduce((s, p) => s + p.amount, 0);
-            const changeMGA = isCashOnDelivery ? 0 : Math.max(0, paidSumMGA - totals.total);
+            const changeMGA = isDeferred ? 0 : Math.max(0, paidSumMGA - totals.total);
 
             state.cart.forEach(item => {
                 const prod = state.products.find(p => p.id === item.id);
@@ -2526,7 +2908,7 @@
             const nowTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
             const hasPending = finalPayments.some(p => p.status === 'En attente');
 
-            // Mémorisation automatique d'un client saisi manuellement pour éviter de ressaisir plus tard
+            // Mémorisation automatique d'un client saisi manuellement
             const cleanName = (state.customerName || '').trim();
             if (cleanName) {
                 const existingCust = state.customers.find(c => c.name.toLowerCase() === cleanName.toLowerCase());
@@ -2537,9 +2919,9 @@
                         phone: (state.customerPhone || '').trim(),
                         address: (state.deliveryAddress || '').trim(),
                         fee: state.deliveryFee,
-                        hasAccount: false
+                        hasAccount: false,
+                        creditBalance: 0
                     });
-                    renderCustomerDirectory();
                 }
             }
 
@@ -2553,7 +2935,7 @@
                 phone: state.customerPhone || '',
                 address: state.fulfillmentMode === 'delivery' ? (state.deliveryAddress || 'Antananarivo') : '',
                 total: totals.total,
-                status: hasPending ? 'Paiement à la livraison' : 'Soldé / Livré',
+                status: hasPending ? 'Paiement différé' : 'Soldé / Livré',
                 payments: finalPayments
             };
             state.completedSales.unshift(saleRecord);
@@ -2623,7 +3005,7 @@
                 recChangeRow.classList.add('hidden');
             }
 
-            // Réinitialisation du ticket en cours pour la commande suivante
+            // Réinitialisation du ticket en cours
             state.cart = [];
             state.discountPercent = 0;
             state.orderNote = '';
@@ -2631,6 +3013,7 @@
             state.orderNumber += 1;
             document.getElementById('order-id-pill').textContent = `#IF-${state.orderNumber}`;
             document.getElementById('order-note-inline').value = '';
+            updateClientCreditBanner();
             setMobileCartDrawer(false);
 
             persistState();
@@ -2642,46 +3025,17 @@
             showToast(`Commande #IF-${saleRecord.id} validée`);
         }
 
-        // --- TIROIR SUIVI COMMANDES & Z DE CAISSE ---
-        function openCommandCenter(initialTab = 'orders') {
-            closeAllCartMenus();
-            document.getElementById('drawer-command-center').classList.remove('hidden');
-            switchCenterTab(initialTab);
-            lucide.createIcons();
-        }
-
-        function closeCommandCenter() {
-            document.getElementById('drawer-command-center').classList.add('hidden');
-        }
-
-        function switchCenterTab(tab) {
-            const btnOrders = document.getElementById('tab-btn-orders');
-            const btnConsignes = document.getElementById('tab-btn-consignes');
-            const btnZ = document.getElementById('tab-btn-zreport');
-            const panelOrders = document.getElementById('center-tab-orders');
-            const panelConsignes = document.getElementById('center-tab-consignes');
-            const panelZ = document.getElementById('center-tab-zreport');
-
-            const activeCls = 'px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B] flex items-center gap-1.5';
-            const inactiveCls = 'px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5';
-
-            btnOrders.className = tab === 'orders' ? activeCls : inactiveCls;
-            btnConsignes.className = tab === 'consignes' ? activeCls : inactiveCls;
-            btnZ.className = tab === 'zreport' ? activeCls : inactiveCls;
-
-            panelOrders.classList.toggle('hidden', tab !== 'orders');
-            panelConsignes.classList.toggle('hidden', tab !== 'consignes');
-            panelZ.classList.toggle('hidden', tab !== 'zreport');
-
-            if (tab === 'consignes') {
-                renderConsigneDraft();
-                updateConsignePreview();
-                renderConsignesList();
-            } else if (tab === 'zreport') {
-                renderZReport();
-            } else {
-                renderOrderHistory();
-            }
+        // --- SECTION DÉDIÉE RETOURS DE CONSIGNES & CRÉDIT CLIENT ---
+        function renderConsigneClientSelect() {
+            const sel = document.getElementById('consigne-client-select');
+            if (!sel) return;
+            const currentTicketClient = (state.customerName || '').trim();
+            sel.innerHTML = [
+                `<option value="Client comptoir">Client comptoir</option>`,
+                ...state.customers.map(c =>
+                    `<option value="${c.id}" ${c.name === currentTicketClient ? 'selected' : ''}>${c.name} (Crédit : ${formatPrice(c.creditBalance || 0)})</option>`
+                )
+            ].join('');
         }
 
         function onConsigneTypeChange() {
@@ -2727,6 +3081,12 @@
             updateConsignePreview();
         }
 
+        function clearConsigneDraft() {
+            state.consigneDraftItems = [];
+            renderConsigneDraft();
+            updateConsignePreview();
+        }
+
         function renderConsigneDraft() {
             const listEl = document.getElementById('consigne-draft-items');
             const countEl = document.getElementById('consigne-draft-count');
@@ -2736,7 +3096,7 @@
             if (!listEl) return;
 
             if (state.consigneDraftItems.length === 0) {
-                listEl.innerHTML = `<div class="p-2.5 rounded-xl border border-dashed border-[#E5E7E1] dark:border-[#2D3137] text-center text-[11px] text-[#646E66]">Aucun contenant ajouté à la liste : la ligne en cours sera utilisée ou ajoutez plusieurs contenants ci-dessus.</div>`;
+                listEl.innerHTML = `<div class="p-3 rounded-xl border border-dashed border-[#E5E7E1] dark:border-[#2D3137] text-center text-[11px] text-[#646E66]">Aucun contenant ajouté à la liste : la ligne en cours sera utilisée ou ajoutez plusieurs contenants ci-dessus.</div>`;
                 return;
             }
 
@@ -2762,10 +3122,8 @@
                 const itemsSum = Array.isArray(r.items) ? r.items.reduce((acc, it) => acc + it.qty, 0) : (r.qty || 0);
                 return s + itemsSum;
             }, 0);
-            const badge = document.getElementById('consignes-tab-badge');
             const headerBadge = document.getElementById('header-consignes-badge');
             const menuBadge = document.getElementById('menu-consignes-badge');
-            if (badge) badge.textContent = totalUnits;
             if (headerBadge) headerBadge.textContent = totalUnits;
             if (menuBadge) menuBadge.textContent = totalUnits;
         }
@@ -2780,13 +3138,21 @@
                 items = [{ containerType: typeRaw, qty, unitPrice }];
             }
 
-            const client = document.getElementById('consigne-client-input').value.trim() || 'Client comptoir';
+            const clientSelectVal = document.getElementById('consigne-client-select').value;
+            const custObj = state.customers.find(c => c.id === clientSelectVal);
+            const clientLabel = custObj ? custObj.name : 'Client comptoir';
             const payoutMethod = document.getElementById('consigne-payout-select').value;
-            const applyToCart = document.getElementById('consigne-apply-discount').checked;
 
             const total = items.reduce((sum, it) => sum + (it.qty * it.unitPrice), 0);
             const totalUnits = items.reduce((sum, it) => sum + it.qty, 0);
             const nowTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+            if (payoutMethod === 'Crédit Consigne Client') {
+                if (!custObj) {
+                    return showToast('Sélectionnez un client pour alimenter son Crédit Consigne');
+                }
+                custObj.creditBalance = (custObj.creditBalance || 0) + total;
+            }
 
             const entry = {
                 id: `CG-${Math.floor(200 + Math.random() * 799)}`,
@@ -2794,36 +3160,21 @@
                 date: getFrenchDate(0),
                 items,
                 total,
-                customer: client,
+                customer: clientLabel,
                 payoutMethod
             };
 
             state.consigneReturns.unshift(entry);
-
-            if (applyToCart && total > 0) {
-                const sub = state.cart.reduce((sum, item) => {
-                    const p = state.products.find(prod => prod.id === item.id);
-                    return sum + (p ? p.price * item.qty : 0);
-                }, 0);
-                if (sub > 0) {
-                    const pct = Math.min(50, Math.round((total / sub) * 100));
-                    state.discountPercent = pct;
-                    const summaryItems = items.map(it => `${it.qty}x ${it.containerType}`).join(', ');
-                    state.orderNote = [state.orderNote, `Consignes (${summaryItems}) -${formatPrice(total)}`].filter(Boolean).join(' • ');
-                    document.getElementById('order-note-inline').value = state.orderNote;
-                    renderCart();
-                }
-            }
-
             state.consigneDraftItems = [];
-            document.getElementById('consigne-client-input').value = '';
-            document.getElementById('consigne-apply-discount').checked = false;
+
+            renderConsigneClientSelect();
             renderConsigneDraft();
             updateConsignePreview();
             updateConsigneBadges();
+            updateClientCreditBanner();
             persistState();
             renderConsignesList();
-            showToast(`Retour consigne (${totalUnits} contenant(s)) enregistré`);
+            showToast(`Retour consigne (${totalUnits} contenant(s)) validé • ${formatPrice(total)}`);
         }
 
         function deleteConsigneReturn(id) {
@@ -2835,6 +3186,22 @@
         }
 
         function renderConsignesList() {
+            // Soldes Crédit Consigne par client
+            const balancesEl = document.getElementById('consignes-client-balances');
+            const totalCreditBadge = document.getElementById('consignes-total-credit-badge');
+            const totalCredits = state.customers.reduce((s, c) => s + (c.creditBalance || 0), 0);
+            if (totalCreditBadge) totalCreditBadge.textContent = formatPrice(totalCredits);
+
+            if (balancesEl) {
+                balancesEl.innerHTML = state.customers.map(c => `
+                    <div class="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between text-xs">
+                        <span class="font-semibold truncate">${c.name}</span>
+                        <span class="font-mono font-bold ${(c.creditBalance || 0) > 0 ? 'text-[#559938] dark:text-[#86C36B]' : 'text-[#646E66]'}">${formatPrice(c.creditBalance || 0)}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Historique des retours
             const listEl = document.getElementById('consignes-history-list');
             const countEl = document.getElementById('consignes-list-count');
             const cumulEl = document.getElementById('consignes-cumul-amount');
@@ -2855,23 +3222,23 @@
                     : [{ containerType: r.containerType, qty: r.qty, unitPrice: r.unitPrice }];
 
                 const badgesHtml = itemsList.map(it => `
-                    <span class="px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-semibold text-[#1B211C] dark:text-[#E5E7E5]">
+                    <span class="px-2 py-0.5 rounded-md bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-semibold text-[#1B211C] dark:text-[#E5E7E5]">
                         ${it.qty} &times; ${it.containerType} <span class="font-mono text-[#646E66] dark:text-[#98A09B]">(${formatPrice(it.qty * it.unitPrice)})</span>
                     </span>
                 `).join('');
 
                 return `
-                    <div class="p-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2">
+                    <div class="p-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-mono font-bold text-xs text-[#559938] dark:text-[#86C36B]">#${r.id}</span>
-                                <span class="px-2 py-0.5 rounded bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-[10px]">${r.payoutMethod}</span>
+                                <span class="px-2 py-0.5 rounded bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-[10px]">${r.payoutMethod}</span>
                                 <span class="text-[11px] text-[#646E66] dark:text-[#98A09B]">${r.customer} • ${formatFrenchDate(r.date)} à ${r.time}</span>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <span class="font-mono font-bold text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5]">${formatPrice(r.total)}</span>
+                                <span class="font-mono font-bold text-xs text-[#1B211C] dark:text-[#E5E7E5]">${formatPrice(r.total)}</span>
                                 <button onclick="deleteConsigneReturn('${r.id}')" title="Supprimer" class="touch-btn w-8 h-8 rounded-lg hover:bg-[#D4382C]/10 text-[#D4382C] flex items-center justify-center">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </div>
@@ -2882,6 +3249,40 @@
                 `;
             }).join('');
             lucide.createIcons({ nodes: [listEl] });
+        }
+
+        // --- TIROIR SUIVI COMMANDES & Z DE CAISSE ---
+        function openCommandCenter(initialTab = 'orders') {
+            closeAllCartMenus();
+            document.getElementById('drawer-command-center').classList.remove('hidden');
+            switchCenterTab(initialTab);
+            lucide.createIcons();
+        }
+
+        function closeCommandCenter() {
+            document.getElementById('drawer-command-center').classList.add('hidden');
+        }
+
+        function switchCenterTab(tab) {
+            const btnOrders = document.getElementById('tab-btn-orders');
+            const btnZ = document.getElementById('tab-btn-zreport');
+            const panelOrders = document.getElementById('center-tab-orders');
+            const panelZ = document.getElementById('center-tab-zreport');
+
+            const activeCls = 'px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B]';
+            const inactiveCls = 'px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B]';
+
+            btnOrders.className = tab === 'orders' ? activeCls : inactiveCls;
+            btnZ.className = tab === 'zreport' ? activeCls : inactiveCls;
+
+            panelOrders.classList.toggle('hidden', tab !== 'orders');
+            panelZ.classList.toggle('hidden', tab !== 'zreport');
+
+            if (tab === 'zreport') {
+                renderZReport();
+            } else {
+                renderOrderHistory();
+            }
         }
 
         function setOrderHistoryFilter(filter) {
@@ -2901,7 +3302,7 @@
             const filtered = state.completedSales.filter(s => {
                 if (state.historyFilter === 'all') return true;
                 if (state.historyFilter === 'delivery' || state.historyFilter === 'pickup') return s.mode === state.historyFilter;
-                if (state.historyFilter === 'pending_pay') return s.status === 'Paiement à la livraison' || s.status === 'Acompte versé';
+                if (state.historyFilter === 'pending_pay') return s.status === 'Paiement à la livraison' || s.status === 'Paiement différé' || s.status === 'Acompte versé';
                 return true;
             });
 
@@ -2936,7 +3337,7 @@
                             <div class="flex items-center gap-1 flex-wrap">${payBadges}</div>
                             ${isDone
                                 ? `<span class="text-[11px] font-semibold text-[#559938] dark:text-[#86C36B] flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Soldé / Livré</span>`
-                                : `<button onclick="markOrderCompleted(${s.id})" class="touch-btn h-9 px-3 rounded-lg bg-[#559938] dark:bg-[#5B9A40] text-white font-semibold text-[11px]">Marquer soldé / livré</button>`
+                                : `<button onclick="markOrderCompleted(${s.id})" class="touch-btn h-9 px-3 rounded-lg bg-[#559938] dark:bg-[#5B9A40] text-white font-semibold text-[11px]">Encaisser / Solder</button>`
                             }
                         </div>
                     </div>
@@ -2947,57 +3348,149 @@
 
         function markOrderCompleted(orderId) {
             const target = state.completedSales.find(s => s.id === orderId);
-            if (target) {
-                target.status = 'Soldé / Livré';
-                persistState();
-                renderOrderHistory();
-                showToast(`Commande #IF-${orderId} marquée soldée / livrée`);
-            }
+            if (!target) return;
+            target.status = 'Soldé / Livré';
+            target.payments.forEach(p => {
+                if (p.status === 'En attente') {
+                    p.status = 'Reçu';
+                    p.method = 'Cash';
+                    p.detail = 'Encaissé à la remise';
+                }
+            });
+            persistState();
+            renderOrderHistory();
+            renderZReport();
+            showToast(`Commande #IF-${orderId} soldée`);
+        }
+
+        function buildZReportSummary() {
+            const editedTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            let collectedMGA = 0;
+            let pendingMGA = 0;
+            const channelMap = {};
+
+            state.completedSales.forEach(sale => {
+                sale.payments.forEach(p => {
+                    if (p.status === 'En attente') {
+                        pendingMGA += p.amount;
+                    } else {
+                        collectedMGA += p.amount;
+                        channelMap[p.method] = (channelMap[p.method] || 0) + p.amount;
+                    }
+                });
+            });
+
+            const consignesTotalMGA = state.consigneReturns.reduce((s, r) => s + r.total, 0);
+            return { editedTime, collectedMGA, pendingMGA, channelMap, consignesTotalMGA, ordersCount: state.completedSales.length };
         }
 
         function renderZReport() {
-            const totalRev = state.completedSales.reduce((s, o) => s + o.total, 0);
-            document.getElementById('z-total-revenue').textContent = formatPrice(totalRev);
-            document.getElementById('z-total-orders').textContent = state.completedSales.length;
+            const z = buildZReportSummary();
+            document.getElementById('z-edited-time').textContent = z.editedTime;
+            document.getElementById('z-total-revenue').textContent = formatPrice(z.collectedMGA);
+            document.getElementById('z-pending-revenue').textContent = formatPrice(z.pendingMGA);
+            document.getElementById('z-total-orders').textContent = z.ordersCount;
+            document.getElementById('z-consignes-total').textContent = formatPrice(z.consignesTotalMGA);
 
-            const channels = ['MVola', 'Orange Money', 'Airtel Money', 'Cash', 'Virement bancaire', 'Carte Bancaire', 'Paiement à la livraison'];
-            const container = document.getElementById('z-channels-breakdown');
-
-            container.innerHTML = channels.map(ch => {
-                const sum = state.completedSales.reduce((acc, order) => {
-                    const chSum = order.payments.filter(p => p.method === ch).reduce((s, p) => s + p.amount, 0);
-                    return acc + chSum;
-                }, 0);
-
-                return `
-                    <div class="p-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between text-xs">
-                        <span class="font-medium">${ch}</span>
-                        <span class="font-mono font-bold ${sum > 0 ? 'text-[#559938] dark:text-[#86C36B]' : 'text-[#646E66]'}">${formatPrice(sum)}</span>
+            const entries = Object.entries(z.channelMap);
+            const breakdownEl = document.getElementById('z-channels-breakdown');
+            if (entries.length === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs text-[#646E66]">Aucun encaissement perçu aujourd'hui.</p>`;
+            } else {
+                breakdownEl.innerHTML = entries.map(([channel, amt]) => `
+                    <div class="p-3 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between text-xs">
+                        <span class="font-semibold">${channel}</span>
+                        <span class="font-mono font-bold">${formatPrice(amt)}</span>
                     </div>
-                `;
-            }).join('');
-
-            const zConsignes = document.getElementById('z-consignes-total');
-            if (zConsignes) {
-                const consignesSum = state.consigneReturns.reduce((s, r) => s + r.total, 0);
-                zConsignes.textContent = formatPrice(consignesSum);
+                `).join('');
             }
         }
 
-        // --- CRÉATION NOUVEL ARTICLE ---
+        function copyZReport() {
+            const z = buildZReportSummary();
+            const text = [
+                `Z DE CAISSE — ILAY FODY (${formatFrenchDate(getFrenchDate(0))} à ${z.editedTime})`,
+                `Encaissements perçus : ${formatPrice(z.collectedMGA)}`,
+                ...Object.entries(z.channelMap).map(([ch, amt]) => `  • ${ch} : ${formatPrice(amt)}`),
+                `Paiements différés / créances : ${formatPrice(z.pendingMGA)}`,
+                `Retours de consignes : ${formatPrice(z.consignesTotalMGA)}`
+            ].join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Z de Caisse copié dans le presse-papiers');
+            } catch (err) {
+                showToast('Copie impossible sur ce navigateur');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function printZReport() {
+            const z = buildZReportSummary();
+            const area = document.getElementById('printable-receipt-area');
+            const prevHtml = area.innerHTML;
+            area.innerHTML = `
+                <div style="text-align:center; border-bottom:1px dashed #999; padding-bottom:8px;">
+                    <div style="font-weight:800; font-size:15px;">Ilay Fody — Z de Caisse</div>
+                    <div style="font-size:11px;">Édité le ${formatFrenchDate(getFrenchDate(0))} à ${z.editedTime}</div>
+                </div>
+                <div style="padding:8px 0; border-bottom:1px dashed #999;">
+                    <div style="display:flex; justify-content:space-between; font-weight:700;">
+                        <span>ENCAISSÉ CE JOUR</span>
+                        <span>${formatPrice(z.collectedMGA)}</span>
+                    </div>
+                    ${Object.entries(z.channelMap).map(([ch, amt]) => `
+                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:4px;">
+                            <span>${ch}</span>
+                            <span>${formatPrice(amt)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div style="padding-top:8px; font-size:11px;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>Différés / Créances</span>
+                        <span>${formatPrice(z.pendingMGA)}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                        <span>Consignes retournées</span>
+                        <span>${formatPrice(z.consignesTotalMGA)}</span>
+                    </div>
+                </div>
+            `;
+            openModal('modal-receipt');
+            setTimeout(() => {
+                window.print();
+                area.innerHTML = prevHtml;
+                closeModal('modal-receipt');
+            }, 150);
+        }
+
+        // --- CRÉATION NOUVEAU PRODUIT ---
         function createNewProduct() {
             const name = document.getElementById('new-prod-name').value.trim();
             const category = document.getElementById('new-prod-cat').value;
             const price = parseFloat(document.getElementById('new-prod-price').value);
-            const stockVal = parseInt(document.getElementById('new-prod-stock').value, 10);
-            const stock = isNaN(stockVal) || stockVal < 0 ? 0 : stockVal;
-            const desc = document.getElementById('new-prod-desc').value.trim() || 'Sélection fraîche Ilay Fody';
+            const stockInput = parseInt(document.getElementById('new-prod-stock').value, 10);
+            const stock = isNaN(stockInput) || stockInput < 0 ? 0 : stockInput;
+            const desc = document.getElementById('new-prod-desc').value.trim() || 'Produit frais sélectionné du jour';
 
             if (!name || isNaN(price) || price <= 0) {
-                return showToast('Renseignez un nom et un prix valide');
+                return showToast('Veuillez remplir le nom et le prix en Ariary');
             }
 
-            const catObj = CATEGORIES.find(c => c.id === category);
+            const defaultImgs = {
+                'Primeur': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80',
+                'Épicerie': 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+                'Crèmerie': 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80',
+                'Boulangerie': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80'
+            };
+
             const newProd = {
                 id: Date.now(),
                 name,
@@ -3005,34 +3498,34 @@
                 desc,
                 price,
                 stock,
-                image: catObj ? catObj.image : CATEGORIES[0].image
+                image: defaultImgs[category] || defaultImgs['Primeur']
             };
 
             state.products.unshift(newProd);
-            state.selectedProductId = newProd.id;
             state.selectedCategory = 'all';
             state.currentPage = 1;
-
             document.getElementById('new-prod-name').value = '';
             document.getElementById('new-prod-price').value = '';
             document.getElementById('new-prod-stock').value = '25';
             document.getElementById('new-prod-desc').value = '';
 
-            closeModal('modal-add-product');
             persistState();
+            closeModal('modal-add-product');
             renderCategories();
             renderProducts();
-            showToast(`« ${name} » ajouté au catalogue (${stock} en stock)`);
+            showToast(`${name} ajouté au catalogue`);
         }
 
-        // --- UTILITAIRES UI ---
+        // --- THÈME CLAIR / SOMBRE & MODALES ---
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            showToast(isDark ? 'Thème Ardoise Douce activé' : 'Thème Lumière Nature activé');
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            html.classList.toggle('light', !isDark);
+            localStorage.setItem('ilay_fody_theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? 'Mode Ardoise Douce activé' : 'Mode Lumière Nature activé');
         }
 
         function openModal(id) {
-            closeAllCartMenus();
             if (id === 'modal-held') renderHeldModal();
             document.getElementById(id).classList.remove('hidden');
             lucide.createIcons();
@@ -3042,44 +3535,64 @@
             document.getElementById(id).classList.add('hidden');
         }
 
-        function toggleCartMenuPopover(id) {
-            const target = document.getElementById(id);
-            if (!target) return;
-            const isHidden = target.classList.contains('hidden');
-            closeAllCartMenus();
-            if (isHidden) target.classList.remove('hidden');
+        function closeAllCartMenus() {
+            document.getElementById('popover-cart-menu')?.classList.add('hidden');
+            document.getElementById('customer-suggestions-dropdown')?.classList.add('hidden');
+            closeCustomCalendar();
         }
 
-        function closeAllCartMenus() {
-            ['popover-cart-menu', 'customer-suggestions-dropdown'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
-            });
+        function toggleCartMenuPopover(targetId) {
+            const target = document.getElementById(targetId);
+            if (!target) return;
+            const wasHidden = target.classList.contains('hidden');
+            closeAllCartMenus();
+            if (wasHidden) {
+                target.classList.remove('hidden');
+            }
         }
 
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('button') && !e.target.closest('[id^="popover-"]') && !e.target.closest('#deliv-client-input') && !e.target.closest('#customer-suggestions-dropdown')) {
-                closeAllCartMenus();
+            const popMenu = document.getElementById('popover-cart-menu');
+            const custDrop = document.getElementById('customer-suggestions-dropdown');
+            const calPop = document.getElementById('custom-calendar-popover');
+            const clickedInsideHeaderMenu = e.target.closest('button[onclick*="toggleCartMenuPopover"]') || (popMenu && popMenu.contains(e.target));
+            const clickedInsideCust = e.target.closest('#deliv-client-input') || e.target.closest('button[onclick*="toggleCustomerSuggestions"]') || (custDrop && custDrop.contains(e.target));
+            const clickedInsideCal = e.target.closest('#btn-custom-calendar') || (calPop && calPop.contains(e.target));
+
+            if (!clickedInsideHeaderMenu && popMenu) {
+                popMenu.classList.add('hidden');
+            }
+            if (!clickedInsideCust && custDrop) {
+                custDrop.classList.add('hidden');
+            }
+            if (!clickedInsideCal && calPop) {
+                calPop.classList.add('hidden');
             }
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('ilay_fody_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+            }
             document.getElementById('order-id-pill').textContent = `#IF-${state.orderNumber}`;
-            document.getElementById('order-date-input').value = state.scheduledDate;
             document.getElementById('page-size-select').value = String(state.pageSize);
-            document.getElementById('order-note-inline').value = state.orderNote || '';
             document.getElementById('deliv-client-input').value = state.customerName || '';
             document.getElementById('deliv-phone-input').value = state.customerPhone || '';
             document.getElementById('deliv-address-input').value = state.deliveryAddress || '';
             document.getElementById('deliv-fee-select').value = String(state.deliveryFee);
-            renderCustomerDirectory();
-            setFulfillmentMode(state.fulfillmentMode);
+            document.getElementById('order-slot-select').value = state.timeSlot || 'Dès que possible';
+            document.getElementById('order-note-inline').value = state.orderNote || '';
+            updateClientCreditBanner();
+            setFulfillmentMode(state.fulfillmentMode || 'pickup');
             updateSchedulePills();
+            updateHeldBadges();
+            updateConsigneBadges();
             renderCategories();
             renderProducts();
             renderCart();
-            updateHeldBadges();
-            updateConsigneBadges();
+            switchLeftView(state.leftView || 'catalog');
             lucide.createIcons();
         });
     </script>
