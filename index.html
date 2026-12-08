@@ -174,6 +174,13 @@
                     </span>
                 </button>
 
+                <!-- Accès Direct Retours Consignes -->
+                <button onclick="openCommandCenter('consignes')" title="Retours de Consignes" class="touch-btn h-11 px-3 rounded-full bg-[#E59E1B]/12 dark:bg-[#DF9A26]/15 border border-[#E59E1B]/40 dark:border-[#DF9A26]/40 hover:border-[#E59E1B] dark:hover:border-[#DF9A26] flex items-center gap-1.5 text-xs font-bold text-[#9E6A0C] dark:text-[#DF9A26]">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Consignes</span>
+                    <span id="header-consignes-badge" class="px-1.5 py-0.5 rounded-full bg-[#E59E1B]/25 dark:bg-[#DF9A26]/25 font-mono text-[10px] font-bold">2</span>
+                </button>
+
                 <!-- Bouton Principal Pilule : + Article -->
                 <button onclick="openModal('modal-add-product')" class="touch-btn h-11 px-3.5 sm:px-4 rounded-full bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] dark:hover:bg-[#4E8636] text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs">
                     <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
@@ -353,6 +360,13 @@
                         </button>
 
                         <div id="popover-cart-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] shadow-xl p-1.5 z-50 text-xs font-medium">
+                            <button onclick="openCommandCenter('consignes')" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center justify-between text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-[#E59E1B]"></i>
+                                    <span>Retour consignes</span>
+                                </span>
+                                <span id="menu-consignes-badge" class="px-1.5 py-0.5 rounded bg-[#E59E1B]/20 text-[#9E6A0C] dark:text-[#DF9A26] font-mono text-[10px] font-bold">2</span>
+                            </button>
                             <button onclick="holdCurrentOrder()" class="w-full h-11 px-3 rounded-lg hover:bg-[#F7F8F5] dark:hover:bg-[#1C1E21] flex items-center gap-2.5 text-left">
                                 <i data-lucide="pause-circle" class="w-4 h-4 text-[#E59E1B]"></i>
                                 <span>Mettre en attente</span>
@@ -838,6 +852,10 @@
                     <button onclick="switchCenterTab('orders')" id="tab-btn-orders" class="px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B]">
                         Commandes &amp; Livraisons
                     </button>
+                    <button onclick="switchCenterTab('consignes')" id="tab-btn-consignes" class="px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5">
+                        <span>Consignes</span>
+                        <span id="consignes-tab-badge" class="px-1.5 py-0.5 rounded-full bg-[#E59E1B]/20 text-[#9E6A0C] dark:text-[#DF9A26] font-mono text-[10px] font-bold">2</span>
+                    </button>
                     <button onclick="switchCenterTab('zreport')" id="tab-btn-zreport" class="px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B]">
                         Z de Caisse
                     </button>
@@ -862,6 +880,101 @@
                 <div id="history-orders-container" class="flex-1 min-h-0 overflow-y-auto pos-scroll space-y-3 pr-0.5"></div>
             </div>
 
+            <!-- Onglet Consignes & Retours -->
+            <div id="center-tab-consignes" class="hidden flex-1 min-h-0 overflow-y-auto pos-scroll p-4 sm:p-6 space-y-4">
+                <!-- Formulaire d'enregistrement d'un retour de consigne (multi-contenants) -->
+                <div class="p-4 rounded-2xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5]">Enregistrer un retour de consigne</h4>
+                            <p class="text-[11px] text-[#646E66] dark:text-[#98A09B]">Ajoutez un ou plusieurs contenants différents sur un même retour</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-[#559938]/12 dark:bg-[#5B9A40]/20 text-[#559938] dark:text-[#86C36B] font-mono text-[11px] font-bold">
+                            Total : <span id="consigne-preview-total">0 Ar</span>
+                        </span>
+                    </div>
+
+                    <!-- Ligne d'ajout d'un contenant au retour en cours -->
+                    <div class="p-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Contenant</label>
+                                <select id="consigne-type-select" onchange="onConsigneTypeChange()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-semibold text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                                    <option value="Bouteille Lait Verre 1L|2000">Bouteille Lait Verre 1L (2 000 Ar)</option>
+                                    <option value="Bocal Miel / Confiture|1500">Bocal Miel / Confiture (1 500 Ar)</option>
+                                    <option value="Bidon Huile / Vrac 5L|5000">Bidon Huile / Vrac 5L (5 000 Ar)</option>
+                                    <option value="Caisse Maraîchère|8000">Caisse Maraîchère (8 000 Ar)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:col-span-6 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Qté</label>
+                                    <input type="number" inputmode="numeric" min="1" id="consigne-qty-input" value="1" oninput="updateConsignePreview()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono font-bold text-xs focus:outline-none focus:border-[#559938]">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Prix unit.</label>
+                                    <input type="number" inputmode="numeric" min="0" step="100" id="consigne-unit-input" value="2000" oninput="updateConsignePreview()" class="w-full h-10 px-2.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-xs focus:outline-none focus:border-[#559938]">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="addContenantToDraft()" class="touch-btn w-full h-10 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] hover:border-[#559938] border border-[#E5E7E1] dark:border-[#2D3137] text-[#1B211C] dark:text-[#E5E7E5] font-bold text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-[#559938] dark:text-[#86C36B]"></i>
+                            <span>Ajouter ce contenant au retour</span>
+                        </button>
+                    </div>
+
+                    <!-- Liste des contenants ajoutés au retour en cours -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] font-semibold text-[#646E66] dark:text-[#98A09B]">
+                            <span>Contenants du retour en cours</span>
+                            <span id="consigne-draft-count" class="font-mono">0 ligne</span>
+                        </div>
+                        <div id="consigne-draft-items" class="space-y-1.5 max-h-40 overflow-y-auto pos-scroll"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-[#E5E7E1] dark:border-[#2D3137]">
+                        <div>
+                            <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Client / Téléphone (optionnel)</label>
+                            <input type="text" id="consigne-client-input" placeholder="Ex: Fanja • 034 08 112 34" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs placeholder:text-[#646E66] focus:outline-none focus:border-[#559938]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-[#646E66] dark:text-[#98A09B] mb-1">Restitution / Traitement</label>
+                            <select id="consigne-payout-select" class="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-xs font-medium text-[#1B211C] dark:text-[#E5E7E5] focus:outline-none focus:border-[#559938]">
+                                <option value="Déduction sur ticket">Déduction sur ticket</option>
+                                <option value="Cash">Cash (Espèces)</option>
+                                <option value="MVola">MVola</option>
+                                <option value="Orange Money">Orange Money</option>
+                                <option value="Airtel Money">Airtel Money</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <label class="inline-flex items-center gap-2 text-xs font-medium text-[#646E66] dark:text-[#98A09B] cursor-pointer">
+                            <input type="checkbox" id="consigne-apply-discount" class="w-4 h-4 rounded accent-[#559938]">
+                            <span>Déduire du ticket en cours</span>
+                        </label>
+                        <button onclick="recordConsigneReturn()" class="touch-btn h-10 px-4 rounded-xl bg-[#559938] hover:bg-[#47822D] dark:bg-[#5B9A40] text-white font-bold text-xs flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Valider le retour</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Liste des retours de consignes enregistrés -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-[#1B211C] dark:text-[#E5E7E5]">Retours enregistrés (<span id="consignes-list-count">0</span>)</h4>
+                        <span class="text-[11px] font-mono font-bold text-[#9E6A0C] dark:text-[#DF9A26]">
+                            Cumul : <span id="consignes-cumul-amount">0 Ar</span>
+                        </span>
+                    </div>
+                    <div id="consignes-history-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
             <!-- Onglet Z de Caisse -->
             <div id="center-tab-zreport" class="hidden flex-1 min-h-0 overflow-y-auto pos-scroll p-5 sm:p-6 space-y-5">
                 <div class="grid grid-cols-2 gap-3">
@@ -878,6 +991,11 @@
                 <div class="space-y-2">
                     <h4 class="text-xs font-semibold text-[#646E66] dark:text-[#98A09B]">Ventilation par canal de paiement</h4>
                     <div id="z-channels-breakdown" class="space-y-2"></div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between text-xs">
+                    <span class="font-semibold text-[#646E66] dark:text-[#98A09B]">Retours de consignes enregistrés</span>
+                    <span id="z-consignes-total" class="font-mono font-bold text-[#9E6A0C] dark:text-[#DF9A26]">0 Ar</span>
                 </div>
             </div>
         </div>
@@ -1191,6 +1309,32 @@
                     payments: [{ method: 'Paiement à la livraison', amount: 52000, detail: 'À encaisser par le livreur', status: 'En attente' }]
                 }
             ],
+            consigneReturns: [
+                {
+                    id: 'CG-201',
+                    time: '09:35',
+                    date: getFrenchDate(0),
+                    items: [
+                        { containerType: 'Bouteille Lait Verre 1L', qty: 3, unitPrice: 2000 },
+                        { containerType: 'Bocal Miel / Confiture', qty: 1, unitPrice: 1500 }
+                    ],
+                    total: 7500,
+                    customer: 'Solo Randria • 034 01 456 78',
+                    payoutMethod: 'Déduction sur ticket'
+                },
+                {
+                    id: 'CG-202',
+                    time: '10:50',
+                    date: getFrenchDate(0),
+                    items: [
+                        { containerType: 'Bocal Miel / Confiture', qty: 2, unitPrice: 1500 }
+                    ],
+                    total: 3000,
+                    customer: 'Client comptoir',
+                    payoutMethod: 'Cash'
+                }
+            ],
+            consigneDraftItems: [],
             historyFilter: 'all'
         };
 
@@ -2134,23 +2278,230 @@
 
         function switchCenterTab(tab) {
             const btnOrders = document.getElementById('tab-btn-orders');
+            const btnConsignes = document.getElementById('tab-btn-consignes');
             const btnZ = document.getElementById('tab-btn-zreport');
             const panelOrders = document.getElementById('center-tab-orders');
+            const panelConsignes = document.getElementById('center-tab-consignes');
             const panelZ = document.getElementById('center-tab-zreport');
 
-            if (tab === 'zreport') {
-                btnZ.className = 'px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B]';
-                btnOrders.className = 'px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B]';
-                panelOrders.classList.add('hidden');
-                panelZ.classList.remove('hidden');
+            const activeCls = 'px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B] flex items-center gap-1.5';
+            const inactiveCls = 'px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B] flex items-center gap-1.5';
+
+            btnOrders.className = tab === 'orders' ? activeCls : inactiveCls;
+            btnConsignes.className = tab === 'consignes' ? activeCls : inactiveCls;
+            btnZ.className = tab === 'zreport' ? activeCls : inactiveCls;
+
+            panelOrders.classList.toggle('hidden', tab !== 'orders');
+            panelConsignes.classList.toggle('hidden', tab !== 'consignes');
+            panelZ.classList.toggle('hidden', tab !== 'zreport');
+
+            if (tab === 'consignes') {
+                renderConsigneDraft();
+                updateConsignePreview();
+                renderConsignesList();
+            } else if (tab === 'zreport') {
                 renderZReport();
             } else {
-                btnOrders.className = 'px-3 py-2.5 text-xs font-bold border-b-2 border-[#559938] text-[#559938] dark:text-[#86C36B]';
-                btnZ.className = 'px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-[#646E66] dark:text-[#98A09B]';
-                panelZ.classList.add('hidden');
-                panelOrders.classList.remove('hidden');
                 renderOrderHistory();
             }
+        }
+
+        function onConsigneTypeChange() {
+            const val = document.getElementById('consigne-type-select').value;
+            const parts = val.split('|');
+            const unit = parseFloat(parts[1]) || 0;
+            document.getElementById('consigne-unit-input').value = unit;
+            updateConsignePreview();
+        }
+
+        function updateConsignePreview() {
+            const draftTotal = state.consigneDraftItems.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0);
+            const qty = Math.max(1, parseInt(document.getElementById('consigne-qty-input').value, 10) || 1);
+            const unit = Math.max(0, parseFloat(document.getElementById('consigne-unit-input').value) || 0);
+            const currentLineTotal = state.consigneDraftItems.length === 0 ? (qty * unit) : 0;
+            const total = draftTotal + currentLineTotal;
+            const previewEl = document.getElementById('consigne-preview-total');
+            if (previewEl) previewEl.textContent = formatPrice(total);
+        }
+
+        function addContenantToDraft() {
+            const typeRaw = document.getElementById('consigne-type-select').value.split('|')[0];
+            const qty = Math.max(1, parseInt(document.getElementById('consigne-qty-input').value, 10) || 1);
+            const unitPrice = Math.max(0, parseFloat(document.getElementById('consigne-unit-input').value) || 0);
+
+            const existing = state.consigneDraftItems.find(
+                it => it.containerType === typeRaw && it.unitPrice === unitPrice
+            );
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                state.consigneDraftItems.push({ containerType: typeRaw, qty, unitPrice });
+            }
+
+            document.getElementById('consigne-qty-input').value = '1';
+            renderConsigneDraft();
+            updateConsignePreview();
+        }
+
+        function removeContenantFromDraft(index) {
+            state.consigneDraftItems.splice(index, 1);
+            renderConsigneDraft();
+            updateConsignePreview();
+        }
+
+        function renderConsigneDraft() {
+            const listEl = document.getElementById('consigne-draft-items');
+            const countEl = document.getElementById('consigne-draft-count');
+            if (countEl) {
+                countEl.textContent = `${state.consigneDraftItems.length} contenant(s)`;
+            }
+            if (!listEl) return;
+
+            if (state.consigneDraftItems.length === 0) {
+                listEl.innerHTML = `<div class="p-2.5 rounded-xl border border-dashed border-[#E5E7E1] dark:border-[#2D3137] text-center text-[11px] text-[#646E66]">Aucun contenant ajouté à la liste : la ligne en cours sera utilisée ou ajoutez plusieurs contenants ci-dessus.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = state.consigneDraftItems.map((item, idx) => `
+                <div class="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="font-bold">${item.qty} &times; ${item.containerType}</span>
+                        <span class="text-[11px] font-mono text-[#646E66] dark:text-[#98A09B] ml-1.5">(${formatPrice(item.unitPrice)}/u)</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-mono font-bold">${formatPrice(item.qty * item.unitPrice)}</span>
+                        <button onclick="removeContenantFromDraft(${idx})" title="Retirer" class="touch-btn w-8 h-8 rounded-lg hover:bg-[#D4382C]/10 text-[#D4382C] flex items-center justify-center">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons({ nodes: [listEl] });
+        }
+
+        function updateConsigneBadges() {
+            const totalUnits = state.consigneReturns.reduce((s, r) => {
+                const itemsSum = Array.isArray(r.items) ? r.items.reduce((acc, it) => acc + it.qty, 0) : (r.qty || 0);
+                return s + itemsSum;
+            }, 0);
+            const badge = document.getElementById('consignes-tab-badge');
+            const headerBadge = document.getElementById('header-consignes-badge');
+            const menuBadge = document.getElementById('menu-consignes-badge');
+            if (badge) badge.textContent = totalUnits;
+            if (headerBadge) headerBadge.textContent = totalUnits;
+            if (menuBadge) menuBadge.textContent = totalUnits;
+        }
+
+        function recordConsigneReturn() {
+            let items = JSON.parse(JSON.stringify(state.consigneDraftItems));
+
+            if (items.length === 0) {
+                const typeRaw = document.getElementById('consigne-type-select').value.split('|')[0];
+                const qty = Math.max(1, parseInt(document.getElementById('consigne-qty-input').value, 10) || 1);
+                const unitPrice = Math.max(0, parseFloat(document.getElementById('consigne-unit-input').value) || 0);
+                items = [{ containerType: typeRaw, qty, unitPrice }];
+            }
+
+            const client = document.getElementById('consigne-client-input').value.trim() || 'Client comptoir';
+            const payoutMethod = document.getElementById('consigne-payout-select').value;
+            const applyToCart = document.getElementById('consigne-apply-discount').checked;
+
+            const total = items.reduce((sum, it) => sum + (it.qty * it.unitPrice), 0);
+            const totalUnits = items.reduce((sum, it) => sum + it.qty, 0);
+            const nowTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+            const entry = {
+                id: `CG-${Math.floor(200 + Math.random() * 799)}`,
+                time: nowTime,
+                date: getFrenchDate(0),
+                items,
+                total,
+                customer: client,
+                payoutMethod
+            };
+
+            state.consigneReturns.unshift(entry);
+
+            if (applyToCart && total > 0) {
+                const sub = state.cart.reduce((sum, item) => {
+                    const p = state.products.find(prod => prod.id === item.id);
+                    return sum + (p ? p.price * item.qty : 0);
+                }, 0);
+                if (sub > 0) {
+                    const pct = Math.min(50, Math.round((total / sub) * 100));
+                    state.discountPercent = pct;
+                    const summaryItems = items.map(it => `${it.qty}x ${it.containerType}`).join(', ');
+                    state.orderNote = [state.orderNote, `Consignes (${summaryItems}) -${formatPrice(total)}`].filter(Boolean).join(' • ');
+                    document.getElementById('order-note-inline').value = state.orderNote;
+                    renderCart();
+                }
+            }
+
+            state.consigneDraftItems = [];
+            document.getElementById('consigne-client-input').value = '';
+            document.getElementById('consigne-apply-discount').checked = false;
+            renderConsigneDraft();
+            updateConsignePreview();
+            updateConsigneBadges();
+            renderConsignesList();
+            showToast(`Retour consigne (${totalUnits} contenant(s)) enregistré`);
+        }
+
+        function deleteConsigneReturn(id) {
+            state.consigneReturns = state.consigneReturns.filter(c => c.id !== id);
+            updateConsigneBadges();
+            renderConsignesList();
+            showToast('Retour de consigne supprimé');
+        }
+
+        function renderConsignesList() {
+            const listEl = document.getElementById('consignes-history-list');
+            const countEl = document.getElementById('consignes-list-count');
+            const cumulEl = document.getElementById('consignes-cumul-amount');
+
+            const cumulMGA = state.consigneReturns.reduce((s, r) => s + r.total, 0);
+            if (countEl) countEl.textContent = state.consigneReturns.length;
+            if (cumulEl) cumulEl.textContent = formatPrice(cumulMGA);
+
+            if (!listEl) return;
+            if (state.consigneReturns.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-xs text-[#646E66] py-6">Aucun retour de consigne enregistré.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = state.consigneReturns.map(r => {
+                const itemsList = Array.isArray(r.items)
+                    ? r.items
+                    : [{ containerType: r.containerType, qty: r.qty, unitPrice: r.unitPrice }];
+
+                const badgesHtml = itemsList.map(it => `
+                    <span class="px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] text-[11px] font-semibold text-[#1B211C] dark:text-[#E5E7E5]">
+                        ${it.qty} &times; ${it.containerType} <span class="font-mono text-[#646E66] dark:text-[#98A09B]">(${formatPrice(it.qty * it.unitPrice)})</span>
+                    </span>
+                `).join('');
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-[#F7F8F5] dark:bg-[#23262A] border border-[#E5E7E1] dark:border-[#2D3137] space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono font-bold text-xs text-[#559938] dark:text-[#86C36B]">#${r.id}</span>
+                                <span class="px-2 py-0.5 rounded bg-white dark:bg-[#1C1E21] border border-[#E5E7E1] dark:border-[#2D3137] font-mono text-[10px]">${r.payoutMethod}</span>
+                                <span class="text-[11px] text-[#646E66] dark:text-[#98A09B]">${r.customer} • ${formatFrenchDate(r.date)} à ${r.time}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-mono font-bold text-xs sm:text-sm text-[#1B211C] dark:text-[#E5E7E5]">${formatPrice(r.total)}</span>
+                                <button onclick="deleteConsigneReturn('${r.id}')" title="Supprimer" class="touch-btn w-8 h-8 rounded-lg hover:bg-[#D4382C]/10 text-[#D4382C] flex items-center justify-center">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                            ${badgesHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons({ nodes: [listEl] });
         }
 
         function setOrderHistoryFilter(filter) {
@@ -2244,6 +2595,12 @@
                     </div>
                 `;
             }).join('');
+
+            const zConsignes = document.getElementById('z-consignes-total');
+            if (zConsignes) {
+                const consignesSum = state.consigneReturns.reduce((s, r) => s + r.total, 0);
+                zConsignes.textContent = formatPrice(consignesSum);
+            }
         }
 
         // --- CRÉATION NOUVEL ARTICLE ---
@@ -2331,6 +2688,7 @@
             renderProducts();
             renderCart();
             updateHeldBadges();
+            updateConsigneBadges();
             lucide.createIcons();
         });
     </script>
